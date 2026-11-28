@@ -359,18 +359,32 @@ function show() {
   $('tabkisat').textContent = inKisa ? '← Kisat' : 'Kisat';
 }
 
-// Kauden kilpailut (uusin ensin). Lisää uusi kisa tähän listaan.
-const KISAT = [
-  { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke' },
-  { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19' },
-  { id: '83869', name: 'SG6', date: '2026-08-23' },
-  { id: '83868', name: 'SG5', date: '2026-08-09' },
-  { id: '83867', name: 'SG4', date: '2026-07-19' },
-  { id: '83866', name: 'SG3.5', date: '2026-06-12' },
-  { id: '83865', name: 'SG3', date: '2026-05-31' },
-  { id: '83863', name: 'SG2', date: '2026-05-17' },
-  { id: '83749', name: 'SG1 Cooke', date: '2026-05-03', place: 'Vierumäki, Cooke' },
+// Kauden kilpailut: luetaan Golf GameBookin Silver Games -kiertueesta (TOUR).
+// KISAT on varalista (jos kiertuetta ei saada) ja kiertueen ulkopuoliset SG-kisat (extra).
+const TOUR = '4386';
+let KISAT = [
+  { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke', extra: true },
+  { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19', place: 'Mestari' },
+  { id: '83869', name: 'SG6', date: '2026-08-23', place: 'Mestari' },
+  { id: '83868', name: 'SG5', date: '2026-08-09', place: 'Mestari' },
+  { id: '83867', name: 'SG4', date: '2026-07-19', place: 'Mestari' },
+  { id: '83866', name: 'SG3.5', date: '2026-06-12', place: 'Mestari' },
+  { id: '83865', name: 'SG3', date: '2026-05-31', place: 'Mestari' },
+  { id: '83863', name: 'SG2', date: '2026-05-17', place: 'Mestari' },
+  { id: '83749', name: 'SG1 Cooke', date: '2026-05-03', place: 'Cooke Course' },
 ];
+async function loadTour() {
+  try {
+    const res = await fetch(API.replace('/tournament/', '/tour/') + TOUR, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return;
+    const j = await res.json(), d = j.data || j;
+    const list = (d.tournaments || []).filter(t => t.public !== false && !t.deletedAt).map(t => ({
+      id: String(t.id), name: t.name, date: (t.startTime || '').slice(0, 10), place: t.course || '' }));
+    if (!list.length) return;
+    KISAT = [...list, ...KISAT.filter(k => k.extra && !list.some(l => l.id === k.id))].sort((a, b) => b.date.localeCompare(a.date));
+    season = null; if (T) renderKisat();
+  } catch (e) {}
+}
 const MEM = {};
 let season = null;
 function ownList() { try { return JSON.parse(store.get('sg-own') || '[]'); } catch (e) { return []; } }
@@ -399,7 +413,7 @@ function renderKisat() {
   let h = `<div class="card"><h3>Kilpailut<small>${list.length} kpl</small></h3>` + list.map(k => {
     const [y, m, d] = (k.date || '--').split('-');
     return `<div class="kisa${T && T.id === k.id ? ' on' : ''}"><div class="d">${d ? Number(d) + '.' + Number(m) + '.' : ''}<small>${y || ''}</small></div>
-      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || 'Lahden Golf, Mestari')}</span></div>
+      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || '') + (k.extra ? ' · ei Silver Games -kiertueessa' : '')}</span></div>
       <button type="button"${T && T.id === k.id ? ' class="sec"' : ''} data-k="${esc(k.id)}">${T && T.id === k.id ? 'Valittu' : 'Avaa'}</button></div>`;
   }).join('') + `<p class="mut">Muun kilpailun saat liittämällä sen Golf GameBook -osoitteen yläkenttään.</p></div>`;
   h += `<div class="card"><h3>Kauden potit<small>${KISAT.length} kisaa</small></h3>`;
@@ -495,6 +509,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 }
 
 function boot() {
+loadTour();
 let qk = null;
 try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}
 let start = null;
