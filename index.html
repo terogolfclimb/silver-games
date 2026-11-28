@@ -113,7 +113,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
     <h1>Silvereiden pottijako</h1>
     <div class="sub" id="tname">–</div>
-    <div class="pot" id="potbig">0</div>
+    <div class="pot" id="potbig">0 c</div>
     <div class="potl" id="potl">potti</div>
   </div>
   <svg viewBox="0 0 600 300" role="img" aria-label="Viheriö, lippu, hiekkaesteen reuna, golfpallo ja kolikkopino">
@@ -166,14 +166,14 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <details style="margin-top:10px">
       <summary>Säännöt ja asetukset</summary>
       <div class="grid" style="margin-top:8px">
-        <div><label class="mut" for="fee">Pelimaksu / pelaaja (jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
+        <div><label class="mut" for="fee">Pelimaksu, c / pelaaja (jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
         <div><label class="mut" for="eagle">Eagle tai parempi</label><select id="eagle"><option value="2">Kaksi birkkua</option><option value="1">Yksi birkku</option><option value="0">Ei birkku</option></select></div>
       </div>
       <table style="margin-top:10px;font-size:14px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
         <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–20</td><td class="n">2</td><td>65 / 35 %</td></tr>
         <tr><td>21–30</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>31–45</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
         <tr><td>46–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
-      <p class="mut">Summat pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
+      <p class="mut">Summat ovat kolikoita (c). Ne pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
     </details>
   </section>
   <div id="install" class="note hide"></div>
@@ -192,7 +192,8 @@ const SAMPLE = {"id":83870,"name":"SG Mestis 2026","club":"Lahden Golf","course"
 const API = 'https://tournament-api.golfgamebook.com/api/1/site/tournament/';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 });
+const UNIT = 'c'; // kolikot (coins)
+const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 }) + '\u00a0' + UNIT;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const CATS = [['out', 'Etuysi'], ['in', 'Takaysi'], ['tot', '18 reikää']];
 
@@ -261,7 +262,7 @@ function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
   $('potbig').textContent = eur(R.pot);
-  $('potl').textContent = R.n + ' osallistujaa × ' + R.fee + ' · lohkoon ' + eur(R.lohko);
+  $('potl').textContent = R.n + ' osallistujaa × ' + eur(R.fee) + ' · lohkoon ' + eur(R.lohko);
   renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat();
 }
 
@@ -274,9 +275,9 @@ function renderJako() {
       `<tr class="sum"><td></td><td>Jaettu</td><td></td><td class="n">${eur(c.paid)}</td></tr></table></div>`;
   }
   h += `<div class="card"><h3>Birkut<small>${eur(R.lohko)}</small></h3><div class="kpis"><div class="kpi"><b>${R.nb}</b><span>birkkua</span></div><div class="kpi"><b>${eur(R.per)}</b><span>per birkku</span></div></div>
-    <p class="mut">${R.nb} × ${R.per} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
+    <p class="mut">${R.nb} × ${eur(R.per)} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
-    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + p).join(', ')}</p>
+    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>
     <button type="button" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
@@ -308,7 +309,7 @@ function renderOma() {
       const c = R.cats[k], gap = c.last == null ? '' : p.won[k] ? 'Palkinnoilla' : (p[k] - c.last) + ' lyönti' + (p[k] - c.last === 1 ? '' : 'ä') + ' rajaan (' + c.last + ')';
       h += `<tr><td>${t}</td><td class="n">${p[k]}</td><td class="n">${p.pos[k]}.</td><td class="n money">${eur(p.won[k] || 0)}</td><td class="mut">${gap}</td></tr>`;
     }
-    h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${R.per} / birkku</td></tr></table>`;
+    h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${eur(R.per)} / birkku</td></tr></table>`;
   }
   h += '</div><div class="card"><h3>Tuloskortti<small>ympyrä = birkku, neliö = bogi tai huonompi</small></h3><div class="sc"><table>';
   const cell = (x, i) => { if (x == null) return '<td>·</td>'; const d = T.par[i] - x; return `<td>${d >= 2 ? `<span class="bd eg">${x}</span>` : d === 1 ? `<span class="bd">${x}</span>` : d <= -1 ? `<span class="bo">${x}</span>` : x}</td>`; };
