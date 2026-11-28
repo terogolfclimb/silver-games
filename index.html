@@ -218,10 +218,35 @@ function fromApi(j) {
   for (const p of d.primary.players || []) {
     const r = p.rounds && p.rounds[0]; if (!r) continue;
     const g = r.strokes.map(num), nt = r.score.map(num);
-    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
+    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
   }
-  return { id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
+  return { noHcp: players.length > 0 && players.every(p => !p.hcp) && players.some(p => p.index), id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
     date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
+}
+
+// Silvereissä tasoitus lasketaan aina (myös Cookella, jossa Golf GameBookin kisa on ilman tasoituksia):
+// pelitasoitus = indeksi (kisan indeksiraja huomioiden) × slope / 113 + (CR − par), Yellow-tiiltä,
+// ja lyönnit jaetaan reikien HCP-numeroiden mukaan.
+const HCP_TEE = 'Yellow';
+function applyHcp(t, info) {
+  const tr = info && (info.tournament || info), r = tr && tr.rounds && tr.rounds[0], c = r && r.course;
+  if (!c || !c.holes) return;
+  const tee = (c.teeBoxes || []).find(b => b.teeboxName === HCP_TEE) || r.teeBoxMen;
+  if (!tee || !(tee.slopeMen > 0)) return;
+  const par = Number(c.par) || t.par.reduce((a, b) => a + b, 0);
+  const si = t.par.map((_, i) => (c.holes.find(h => h.holeNumber === i + 1) || {}).scoreIndexMen || i + 1);
+  const lim = tr.individualHcpIndexLimitEnabled && tr.menHcpIndexLimit ? -tr.menHcpIndexLimit : 54;
+  for (const p of t.players) {
+    const hi = Math.min(-(p.index || 0), lim);
+    const ph = Math.floor(hi * tee.slopeMen / 113 + (tee.crMen - par) + 0.5);
+    p.hcp = -ph;
+    p.nt = p.g.map((x, i) => {
+      if (x == null) return null;
+      const st = ph >= 0 ? Math.floor(ph / 18) + (si[i] <= ph % 18 ? 1 : 0) : -((si[i] > 18 + ph) ? 1 : 0) - Math.floor(-ph / 18);
+      return x - st;
+    });
+  }
+  t.hcpNote = `Tasoitukset laskettu ${HCP_TEE}-tiiltä (CR ${String(tee.crMen).replace('.', ',')}, slope ${tee.slopeMen}), koska Golf GameBookin kisassa ei ole tasoituksia.`;
 }
 
 function shares(n) { return n <= 9 ? [100] : n <= 19 ? [65, 35] : n <= 29 ? [50, 30, 20] : n <= 39 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
@@ -282,7 +307,7 @@ function renderJako() {
   h += `<div class="card"><h3>Birkut<small>${eur(R.lohko)}</small></h3><div class="kpis"><div class="kpi"><b>${R.nb}</b><span>birkkua</span></div><div class="kpi"><b>${eur(R.per)}</b><span>per birkku</span></div></div>
     <p class="mut">${R.nb} × ${eur(R.per)} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
-    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>
+    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>${T.hcpNote ? `<p class="mut">${esc(T.hcpNote)}</p>` : ''}
     <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
@@ -429,6 +454,9 @@ async function getKisa(id, fresh) {
   const res = await fetch(API + id + '/leaderboard', { headers: { Accept: 'application/json' }, cache: 'no-cache' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const d = fromApi(await res.json()); d.id = id;
+  if (d.noHcp) {
+    try { const r2 = await fetch(API + id, { headers: { Accept: 'application/json' } }); if (r2.ok) applyHcp(d, await r2.json()); } catch (e) {}
+  }
   return (MEM[id] = d);
 }
 const fdate = d => d ? d.split('-').reverse().map(Number).join('.') : '';
