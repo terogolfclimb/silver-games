@@ -39,7 +39,7 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .potl{font-size:14px;opacity:.85;margin-bottom:12px}
 .season{display:inline-block;margin-bottom:18px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px}
 .season b{color:var(--gold);font-family:Archivo;font-size:17px}
-.hero svg{width:100%;height:auto;display:block}
+.heroimg{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 .wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) calc(48px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
 .src{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -97,7 +97,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
 .gate button{background:var(--gold);color:#14221a}
 .gate .err{color:#ffb4a8}
 .copyok{color:var(--g);font-weight:700;margin-left:8px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{max-width:520px;margin:0 auto}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.heroimg{max-width:560px;margin:0 auto}}
 @media(max-width:600px){table{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.flag{transform-origin:0 50%;animation:wave 2.6s ease-in-out infinite}@keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}}
 </style>
@@ -120,35 +120,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
     <div class="potl" id="potl">potti</div>
     <div class="season" id="seasonpot">Kauden potti lasketaan…</div>
   </div>
-  <svg viewBox="0 0 600 300" role="img" aria-label="Viheriö, lippu, hiekkaesteen reuna, golfpallo ja kolikkopino">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c6b45"/><stop offset="1" stop-color="#17492c"/></linearGradient>
-      <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9a5c"/><stop offset="1" stop-color="#2a7444"/></linearGradient>
-      <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cbf72"/><stop offset="1" stop-color="#3d9a58"/></linearGradient>
-      <radialGradient id="green" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#9fe08a"/><stop offset="1" stop-color="#5fb866"/></radialGradient>
-      <radialGradient id="ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e9eee6"/><stop offset="1" stop-color="#b9c4b6"/></radialGradient>
-      <linearGradient id="coin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c99412"/><stop offset=".45" stop-color="#ffd84d"/><stop offset="1" stop-color="#b9850c"/></linearGradient>
-      <g id="c"><ellipse cx="0" cy="8" rx="34" ry="11" fill="#8f6a08"/><rect x="-34" y="0" width="68" height="8" fill="url(#coin)"/><ellipse cx="0" cy="0" rx="34" ry="11" fill="#ffd84d" stroke="#c99412" stroke-width="2"/><ellipse cx="0" cy="0" rx="24" ry="7" fill="none" stroke="#e0ad1c" stroke-width="2"/></g>
-      <g id="tree"><rect x="-3" y="-6" width="6" height="16" fill="#3b2a17"/><circle cy="-22" r="18" fill="#1f5a35"/><circle cx="-9" cy="-14" r="13" fill="#256b3f"/><circle cx="8" cy="-30" r="10" fill="#2f7c4a"/></g>
-    </defs>
-    <rect width="600" height="300" fill="url(#sky)"/>
-    <circle cx="520" cy="60" r="34" fill="#ffe7a1" opacity=".25"/>
-    <use href="#tree" x="70" y="150"/><use href="#tree" x="110" y="160" transform="scale(1)"/><use href="#tree" x="470" y="148"/>
-    <path d="M0 175 C120 140 260 150 360 165 S540 150 600 160 V300 H0Z" fill="url(#hill1)"/>
-    <path d="M0 215 C140 190 300 195 420 210 S560 205 600 200 V300 H0Z" fill="url(#hill2)"/>
-    <ellipse cx="250" cy="228" rx="150" ry="34" fill="#2f8a4b" opacity=".6"/>
-    <ellipse cx="248" cy="222" rx="140" ry="30" fill="url(#green)"/>
-    <ellipse cx="120" cy="262" rx="70" ry="16" fill="#e8d39a"/><ellipse cx="116" cy="258" rx="60" ry="11" fill="#f4e4b4"/>
-    <ellipse cx="270" cy="224" rx="9" ry="3.5" fill="#173a23"/>
-    <rect x="268.5" y="120" width="3" height="104" fill="#f4f8ef"/>
-    <path class="flag" d="M271 121 L321 133 L271 147Z" fill="#f2c230"/>
-    <ellipse cx="218" cy="242" rx="11" ry="3" fill="#173a23" opacity=".35"/>
-    <circle cx="216" cy="232" r="10" fill="url(#ball)"/>
-    <g fill="#c6cfc3"><circle cx="212" cy="229" r="1.3"/><circle cx="217" cy="227" r="1.3"/><circle cx="220" cy="232" r="1.3"/><circle cx="214" cy="235" r="1.3"/></g>
-    <ellipse cx="500" cy="285" rx="60" ry="12" fill="#0f3320" opacity=".45"/>
-    <use href="#c" x="496" y="268"/><use href="#c" x="500" y="252"/><use href="#c" x="494" y="236"/><use href="#c" x="499" y="220"/><use href="#c" x="503" y="204"/>
-    <use href="#c" x="430" y="282" transform="rotate(-8 430 282)"/>
-  </svg>
+  <img class="heroimg" src="img/hero-800.webp" srcset="img/hero-800.webp 800w, img/hero-1536.webp 1536w" sizes="(max-width: 700px) 100vw, 55vw" width="1536" height="1024" alt="Silver Game -porukka nauraa syksyisellä golfkentällä viheriön lipun lähellä">
 </header>
 <main class="wrap">
   <div id="msg" class="mut" style="margin:12px 0 0"></div>
