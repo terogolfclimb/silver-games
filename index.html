@@ -6,6 +6,7 @@
 <title>Silvereiden pottijako</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17492c">
+<meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Silverit">
@@ -77,6 +78,13 @@ tr.sum td{border:0;font-weight:700}
 .note{background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
 .hide{display:none}
+.gate.hide{display:none}
+.gate{position:fixed;inset:0;z-index:10;background:var(--gdeep);color:#f4f8ef;display:grid;place-items:center;padding:24px}
+.gate form{width:min(360px,100%);display:grid;gap:12px;text-align:center}
+.gate h2{font-size:30px}
+.gate input{background:#fff;color:#14221a;text-align:center}
+.gate button{background:var(--gold);color:#14221a}
+.gate .err{color:#ffb4a8}
 .copyok{color:var(--g);font-weight:700;margin-left:8px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{max-width:520px;margin:0 auto}}
 @media(max-width:600px){table{font-size:14px}}
@@ -84,6 +92,14 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </style>
 </head>
 <body>
+<div id="gate" class="gate hide"><form id="gatef">
+  <svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true" style="margin:0 auto"><ellipse cx="55" cy="72" rx="48" ry="13" fill="#5fb866"/><rect x="58" y="12" width="3" height="60" fill="#f4f8ef"/><path d="M61 13 L90 21 L61 30Z" fill="#f2c230"/><ellipse cx="59.5" cy="72" rx="5" ry="2" fill="#0f3320"/></svg>
+  <h2>Silverit</h2>
+  <p style="margin:0;opacity:.85">Pottijako on tarkoitettu Silvereiden porukalle. Kirjoita yhteinen salasana.</p>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="Salasana" placeholder="Salasana">
+  <button type="submit">Avaa</button>
+  <div id="gerr" class="err"></div>
+</form></div>
 <header class="hero">
   <div>
     <h1>Silvereiden pottijako</h1>
@@ -384,6 +400,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   }
 }
 
+function boot() {
 let qk = null;
 try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}
 let start = null;
@@ -391,6 +408,20 @@ try { const last = store.get('sg-last'); if (last) start = fromApi(JSON.parse(la
 if (qk && /^\d+$/.test(qk)) { use(fromSample(SAMPLE), ''); $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + qk; load(); }
 else if (start) use(start, 'Viimeksi käytetyt tulokset.');
 else use(fromSample(SAMPLE), 'Esimerkkinä SG Mestis 2026. Liitä oman kilpailusi osoite yllä olevaan kenttään.');
+}
+
+// Yhteinen salasana (vain tiiviste koodissa). Ei vahva suojaus: pitää ulkopuoliset poissa.
+const PASS = 'c04986c00f7e05ebb50caa06ef0919a1704bca7d42e03f515e0cd30c4cc2b9c1';
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+if (store.get('sg-pass') === PASS) boot();
+else {
+  $('gate').classList.remove('hide'); $('pw').focus();
+  $('gatef').onsubmit = async e => {
+    e.preventDefault();
+    if (await sha($('pw').value.trim()) === PASS) { store.set('sg-pass', PASS); $('gate').classList.add('hide'); boot(); }
+    else { $('gerr').textContent = 'Väärä salasana'; $('pw').select(); }
+  };
+}
 }
 </script>
 </body>
