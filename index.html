@@ -361,9 +361,15 @@ function show() {
 
 // Kauden kilpailut (uusin ensin). Lisää uusi kisa tähän listaan.
 const KISAT = [
+  { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke' },
   { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19' },
   { id: '83869', name: 'SG6', date: '2026-08-23' },
   { id: '83868', name: 'SG5', date: '2026-08-09' },
+  { id: '83867', name: 'SG4', date: '2026-07-19' },
+  { id: '83866', name: 'SG3.5', date: '2026-06-12' },
+  { id: '83865', name: 'SG3', date: '2026-05-31' },
+  { id: '83863', name: 'SG2', date: '2026-05-17' },
+  { id: '83749', name: 'SG1 Cooke', date: '2026-05-03', place: 'Vierumäki, Cooke' },
 ];
 const MEM = {};
 let season = null;
@@ -393,7 +399,7 @@ function renderKisat() {
   let h = `<div class="card"><h3>Kilpailut<small>${list.length} kpl</small></h3>` + list.map(k => {
     const [y, m, d] = (k.date || '--').split('-');
     return `<div class="kisa${T && T.id === k.id ? ' on' : ''}"><div class="d">${d ? Number(d) + '.' + Number(m) + '.' : ''}<small>${y || ''}</small></div>
-      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : 'Lahden Golf'}</span></div>
+      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || 'Lahden Golf, Mestari')}</span></div>
       <button type="button"${T && T.id === k.id ? ' class="sec"' : ''} data-k="${esc(k.id)}">${T && T.id === k.id ? 'Valittu' : 'Avaa'}</button></div>`;
   }).join('') + `<p class="mut">Muun kilpailun saat liittämällä sen Golf GameBook -osoitteen yläkenttään.</p></div>`;
   h += `<div class="card"><h3>Kauden potit<small>${KISAT.length} kisaa</small></h3>`;
