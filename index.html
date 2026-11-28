@@ -367,38 +367,54 @@ function show() {
   $('tabkisat').textContent = inKisa ? '← Kisat' : 'Kisat';
 }
 
-// Kauden kilpailut: luetaan Golf GameBookin Silver Games -kiertueesta (TOUR).
-// KISAT on varalista (jos kiertuetta ei saada) ja kiertueen ulkopuoliset SG-kisat (extra).
-const TOUR = '4386';
-let KISAT = [
-  { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke', extra: true },
-  { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19', place: 'Mestari' },
-  { id: '83869', name: 'SG6', date: '2026-08-23', place: 'Mestari' },
-  { id: '83868', name: 'SG5', date: '2026-08-09', place: 'Mestari' },
-  { id: '83867', name: 'SG4', date: '2026-07-19', place: 'Mestari' },
-  { id: '83866', name: 'SG3.5', date: '2026-06-12', place: 'Mestari' },
-  { id: '83865', name: 'SG3', date: '2026-05-31', place: 'Mestari' },
-  { id: '83863', name: 'SG2', date: '2026-05-17', place: 'Mestari' },
-  { id: '83749', name: 'SG1 Cooke', date: '2026-05-03', place: 'Cooke Course' },
+// Kaudet: jokaisella kaudella oma Golf GameBookin Silver Games -kiertue (tour) ja oma potti.
+// kisat = varalista (jos kiertuetta ei saada) ja kiertueen ulkopuoliset SG-kisat (extra: true).
+// Uusi kausi: lisää listan alkuun { year, tour, kisat: [] } (uusin ensin).
+const KAUDET = [
+  { year: '2026', tour: '4386', kisat: [
+    { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke', extra: true },
+    { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19', place: 'Mestari' },
+    { id: '83869', name: 'SG6', date: '2026-08-23', place: 'Mestari' },
+    { id: '83868', name: 'SG5', date: '2026-08-09', place: 'Mestari' },
+    { id: '83867', name: 'SG4', date: '2026-07-19', place: 'Mestari' },
+    { id: '83866', name: 'SG3.5', date: '2026-06-12', place: 'Mestari' },
+    { id: '83865', name: 'SG3', date: '2026-05-31', place: 'Mestari' },
+    { id: '83863', name: 'SG2', date: '2026-05-17', place: 'Mestari' },
+    { id: '83749', name: 'SG1 Cooke', date: '2026-05-03', place: 'Cooke Course' },
+  ] },
 ];
+let kausi = KAUDET.find(k => k.year === store.get('sg-kausi')) || KAUDET[0];
+let KISAT = kausi.kisat.slice();
 async function loadTour() {
+  const kk = kausi;
+  if (kk.loaded) return;
   try {
-    const res = await fetch(API.replace('/tournament/', '/tour/') + TOUR, { headers: { Accept: 'application/json' } });
+    const res = await fetch(API.replace('/tournament/', '/tour/') + kk.tour, { headers: { Accept: 'application/json' } });
     if (!res.ok) return;
     const j = await res.json(), d = j.data || j;
     const list = (d.tournaments || []).filter(t => t.public !== false && !t.deletedAt).map(t => ({
       id: String(t.id), name: t.name, date: (t.startTime || '').slice(0, 10), place: t.course || '' }));
     if (!list.length) return;
-    KISAT = [...list, ...KISAT.filter(k => k.extra && !list.some(l => l.id === k.id))].sort((a, b) => b.date.localeCompare(a.date));
-    season = null; if (T) renderKisat();
+    kk.kisat = [...list, ...kk.kisat.filter(k => k.extra && !list.some(l => l.id === k.id))].sort((a, b) => b.date.localeCompare(a.date));
+    kk.loaded = true;
+    if (kk !== kausi) return;
+    KISAT = kk.kisat.slice();
+    season = null; seasonHero(); if (T) renderKisat();
     calcSeason();
   } catch (e) {}
+}
+function setKausi(year) {
+  const k = KAUDET.find(x => x.year === year);
+  if (!k || k === kausi) return;
+  kausi = k; store.set('sg-kausi', year);
+  KISAT = k.kisat.slice(); season = null; seasonHero(); renderKisat();
+  loadTour().then(() => { if (!season) calcSeason(); });
 }
 const MEM = {};
 let season = null;
 function ownList() { try { return JSON.parse(store.get('sg-own') || '[]'); } catch (e) { return []; } }
 function allKisat() {
-  const own = ownList().filter(o => !KISAT.some(k => k.id === o.id));
+  const own = ownList().filter(o => !KISAT.some(k => k.id === o.id) && (o.date || '').startsWith(kausi.year));
   return [...KISAT, ...own].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
 function remember(t) {
@@ -419,13 +435,15 @@ const fdate = d => d ? d.split('-').reverse().map(Number).join('.') : '';
 
 function renderKisat() {
   const list = allKisat();
-  let h = `<div class="card"><h3>Kilpailut<small>${list.length} kpl</small></h3>` + list.map(k => {
+  let h = '';
+  if (KAUDET.length > 1) h += `<div class="tabs" role="tablist" aria-label="Kausi" style="position:static">${KAUDET.map(k => `<a href="#kisat" data-kausi="${k.year}" class="${k === kausi ? 'on' : ''}">Kausi ${k.year}</a>`).join('')}</div>`;
+  h += `<div class="card"><h3>Kilpailut ${kausi.year}<small>${list.length} kpl</small></h3>` + list.map(k => {
     const [y, m, d] = (k.date || '--').split('-');
     return `<div class="kisa${T && T.id === k.id ? ' on' : ''}"><div class="d">${d ? Number(d) + '.' + Number(m) + '.' : ''}<small>${y || ''}</small></div>
       <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || '')}</span></div>
       <button type="button"${T && T.id === k.id ? ' class="sec"' : ''} data-k="${esc(k.id)}">${T && T.id === k.id ? 'Valittu' : 'Avaa'}</button></div>`;
   }).join('') + `</div>`;
-  h += `<div class="card"><h3>Kauden potit<small>${KISAT.length} kisaa</small></h3>`;
+  h += `<div class="card"><h3>Kauden ${kausi.year} potit<small>${KISAT.length} ${KISAT.length === 1 ? 'kisa' : 'kisaa'}</small></h3>`;
   if (!season) h += `<p class="mut">Laskee, paljonko kukin on voittanut potista kauden kilpailuissa yhteensä.</p><button type="button" id="seasonbtn">Laske kauden potit</button><div id="seasonmsg" class="mut"></div>`;
   else {
     const ks = season.kisat;
@@ -437,6 +455,7 @@ function renderKisat() {
   $('v-kisat').innerHTML = h;
   document.querySelectorAll('#v-kisat [data-k]').forEach(b => b.onclick = () => openKisa(b.dataset.k));
   if ($('seasonbtn')) $('seasonbtn').onclick = calcSeason;
+  document.querySelectorAll('#v-kisat [data-kausi]').forEach(a => a.onclick = e => { e.preventDefault(); setKausi(a.dataset.kausi); });
 }
 
 async function openKisa(id) {
@@ -445,26 +464,33 @@ async function openKisa(id) {
   if (T && T.id === id) location.hash = '#jako';
 }
 
-let seasonRun = null;
-function calcSeason() { return seasonRun || (seasonRun = doSeason().finally(() => { seasonRun = null; })); }
+let seasonRun = null, seasonFor = null;
+function calcSeason() {
+  if (seasonRun && seasonFor === kausi) return seasonRun;
+  seasonFor = kausi;
+  const run = seasonRun = doSeason().finally(() => { if (seasonRun === run) seasonRun = null; });
+  return run;
+}
 function seasonHero() {
-  $('seasonpot').innerHTML = season ? `Kauden potti <b>${coins(season.pot)}</b> · ${season.kisat.length} kisaa` : 'Kauden potti lasketaan…';
+  $('seasonpot').innerHTML = season ? `Kauden ${kausi.year} potti <b>${coins(season.pot)}</b> · ${season.kisat.length} ${season.kisat.length === 1 ? 'kisa' : 'kisaa'}` : `Kauden ${kausi.year} potti lasketaan…`;
 }
 async function doSeason() {
   const msg = t => { if ($('seasonmsg')) $('seasonmsg').textContent = t; };
   if ($('seasonbtn')) $('seasonbtn').disabled = true;
-  const by = {}, piggy = {}, done = [];
+  const by = {}, piggy = {}, done = [], kk = kausi, list = KISAT.slice();
   let pot = 0, players = 0;
   try {
-    for (const k of KISAT) {
+    for (const k of list) {
       msg('Haetaan ' + k.name + '…');
       const t = await getKisa(k.id), r = compute(t);
       piggy[k.id] = r.piggy; done.push(k); pot += r.pot; players += r.n;
       for (const p of r.ps) if (p.money) { const key = p.name.toLowerCase(); (by[key] = by[key] || { name: p.name, by: {}, total: 0 }); by[key].by[k.id] = p.money; by[key].total += p.money; }
     }
+    if (kk !== kausi) return;
     season = { kisat: done.slice().reverse(), piggy, pot, players, rows: Object.values(by).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'fi')) };
     renderKisat(); seasonHero();
   } catch (e) {
+    if (kk !== kausi) return;
     $('seasonpot').textContent = 'Kauden pottia ei saatu laskettua';
     if ($('seasonmsg')) $('seasonmsg').innerHTML = '<span class="err">Kauden laskenta epäonnistui: ' + esc(e.message) + '</span>';
     if ($('seasonbtn')) $('seasonbtn').disabled = false;
