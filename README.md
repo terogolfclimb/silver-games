@@ -3,7 +3,7 @@
 Laskee Silver Games -kilpailun pottijaon suoraan Golf GameBookin kilpailusivulta.
 
 Käyttö: avaa sivu, liitä kilpailusivun osoite (esim. `https://tournament-site.golfgamebook.com/tournament/83870`) ja paina **Laske jako**.
-Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`.
+Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`. Kisat-välilehdellä on kauden kilpailut ja kauden pottien yhteenveto; uusi kisa lisätään `KISAT`-listaan index.html:ssä.
 
 ## Säännöt
 
