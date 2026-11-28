@@ -2,8 +2,16 @@
 <html lang="fi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Silvereiden pottijako</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17492c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Silverit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -21,13 +29,13 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
-.hero{background:var(--gdeep);color:#f4f8ef;padding:clamp(20px,4vw,44px) max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:end}
+.hero{background:var(--gdeep);color:#f4f8ef;padding:calc(clamp(20px,4vw,44px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 0 max(5vw,16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:end}
 .hero h1{font-size:clamp(30px,5vw,48px);text-wrap:balance}
 .hero .sub{opacity:.85;margin:8px 0 14px}
 .pot{font-family:Archivo;font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1;white-space:nowrap}
 .potl{font-size:14px;opacity:.85;margin-bottom:18px}
 .hero svg{width:100%;height:auto;display:block}
-.wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) calc(48px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
 .src{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .src input{flex:1 1 260px}
@@ -144,6 +152,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
       <p class="mut">Summat pyöristetään 5 euroon niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon. Birkun arvo pyöristetään alas täyteen euroon. Jäännös menee silveripossuun.</p>
     </details>
   </section>
+  <div id="install" class="note hide"></div>
   <nav class="tabs" aria-label="Näkymät">
     <a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
   </nav>
@@ -356,6 +365,24 @@ $('usejson').onclick = () => {
 $('fee').oninput = () => T && renderAll();
 $('eagle').onchange = () => T && renderAll();
 addEventListener('hashchange', show);
+
+// Sovelluksena asennus
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+{
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  let ev = null;
+  const box = $('install');
+  if (!standalone && location.protocol === 'https:' && !/claude/.test(location.host)) {
+    if (ios) { box.innerHTML = '<b>Asenna sovelluksena:</b> napauta Safarin jakopainiketta (neliö ja nuoli ylös) ja valitse <b>Lisää Koti-valikkoon</b>.'; box.classList.remove('hide'); }
+    addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); ev = e;
+      box.innerHTML = '<b>Asenna Silverit puhelimeesi sovellukseksi.</b> <button type="button" id="inst" style="margin-top:8px">Asenna sovellus</button>';
+      box.classList.remove('hide');
+      $('inst').onclick = () => { ev.prompt(); ev.userChoice.finally(() => box.classList.add('hide')); };
+    });
+  }
+}
 
 let qk = null;
 try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}

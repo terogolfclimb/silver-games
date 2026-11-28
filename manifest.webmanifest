@@ -1,0 +1,16 @@
+{
+  "name": "Silvereiden pottijako",
+  "short_name": "Silverit",
+  "description": "Silver Games -kilpailun pottijako Golf GameBookin tuloksista",
+  "lang": "fi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17492c",
+  "theme_color": "#17492c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
