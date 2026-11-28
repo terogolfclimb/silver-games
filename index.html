@@ -413,7 +413,7 @@ function renderKisat() {
   let h = `<div class="card"><h3>Kilpailut<small>${list.length} kpl</small></h3>` + list.map(k => {
     const [y, m, d] = (k.date || '--').split('-');
     return `<div class="kisa${T && T.id === k.id ? ' on' : ''}"><div class="d">${d ? Number(d) + '.' + Number(m) + '.' : ''}<small>${y || ''}</small></div>
-      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || '') + (k.extra ? ' · ei Silver Games -kiertueessa' : '')}</span></div>
+      <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || '')}</span></div>
       <button type="button"${T && T.id === k.id ? ' class="sec"' : ''} data-k="${esc(k.id)}">${T && T.id === k.id ? 'Valittu' : 'Avaa'}</button></div>`;
   }).join('') + `<p class="mut">Muun kilpailun saat liittämällä sen Golf GameBook -osoitteen yläkenttään.</p></div>`;
   h += `<div class="card"><h3>Kauden potit<small>${KISAT.length} kisaa</small></h3>`;
