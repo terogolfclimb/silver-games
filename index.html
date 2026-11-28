@@ -36,7 +36,9 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .hero h1{font-size:clamp(30px,5vw,48px);text-wrap:balance}
 .hero .sub{opacity:.85;margin:8px 0 14px}
 .pot{font-family:Archivo;font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1;white-space:nowrap}
-.potl{font-size:14px;opacity:.85;margin-bottom:18px}
+.potl{font-size:14px;opacity:.85;margin-bottom:12px}
+.season{display:inline-block;margin-bottom:18px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px}
+.season b{color:var(--gold);font-family:Archivo;font-size:17px}
 .hero svg{width:100%;height:auto;display:block}
 .wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) calc(48px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
@@ -115,6 +117,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <div class="sub" id="tname">–</div>
     <div class="pot" id="potbig">0 c</div>
     <div class="potl" id="potl">potti</div>
+    <div class="season" id="seasonpot">Kauden potti lasketaan…</div>
   </div>
   <svg viewBox="0 0 600 300" role="img" aria-label="Viheriö, lippu, hiekkaesteen reuna, golfpallo ja kolikkopino">
     <defs>
@@ -383,6 +386,7 @@ async function loadTour() {
     if (!list.length) return;
     KISAT = [...list, ...KISAT.filter(k => k.extra && !list.some(l => l.id === k.id))].sort((a, b) => b.date.localeCompare(a.date));
     season = null; if (T) renderKisat();
+    calcSeason();
   } catch (e) {}
 }
 const MEM = {};
@@ -436,21 +440,29 @@ async function openKisa(id) {
   if (T && T.id === id) location.hash = '#jako';
 }
 
-async function calcSeason() {
-  $('seasonbtn').disabled = true;
+let seasonRun = null;
+function calcSeason() { return seasonRun || (seasonRun = doSeason().finally(() => { seasonRun = null; })); }
+function seasonHero() {
+  $('seasonpot').innerHTML = season ? `Kauden potti <b>${eur(season.pot)}</b> · ${season.kisat.length} kisaa` : 'Kauden potti lasketaan…';
+}
+async function doSeason() {
+  const msg = t => { if ($('seasonmsg')) $('seasonmsg').textContent = t; };
+  if ($('seasonbtn')) $('seasonbtn').disabled = true;
   const by = {}, piggy = {}, done = [];
+  let pot = 0, players = 0;
   try {
     for (const k of KISAT) {
-      $('seasonmsg').textContent = 'Haetaan ' + k.name + '…';
+      msg('Haetaan ' + k.name + '…');
       const t = await getKisa(k.id), r = compute(t);
-      piggy[k.id] = r.piggy; done.push(k);
+      piggy[k.id] = r.piggy; done.push(k); pot += r.pot; players += r.n;
       for (const p of r.ps) if (p.money) { const key = p.name.toLowerCase(); (by[key] = by[key] || { name: p.name, by: {}, total: 0 }); by[key].by[k.id] = p.money; by[key].total += p.money; }
     }
-    season = { kisat: done.slice().reverse(), piggy, rows: Object.values(by).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'fi')) };
-    renderKisat();
+    season = { kisat: done.slice().reverse(), piggy, pot, players, rows: Object.values(by).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'fi')) };
+    renderKisat(); seasonHero();
   } catch (e) {
-    $('seasonmsg').innerHTML = '<span class="err">Kauden laskenta epäonnistui: ' + esc(e.message) + '</span>';
-    $('seasonbtn').disabled = false;
+    $('seasonpot').textContent = 'Kauden pottia ei saatu laskettua';
+    if ($('seasonmsg')) $('seasonmsg').innerHTML = '<span class="err">Kauden laskenta epäonnistui: ' + esc(e.message) + '</span>';
+    if ($('seasonbtn')) $('seasonbtn').disabled = false;
   }
 }
 
@@ -486,8 +498,8 @@ $('usejson').onclick = () => {
     store.set('sg-last', $('json').value.length < 400000 ? $('json').value : '');
   } catch (e) { $('msg').innerHTML = '<span class="err">Liitetty teksti ei ollut Golf GameBookin tulosdataa: ' + esc(e.message) + '</span>'; }
 };
-$('fee').oninput = () => { season = null; T && renderAll(); };
-$('eagle').onchange = () => { season = null; T && renderAll(); };
+$('fee').oninput = () => { season = null; seasonHero(); T && renderAll(); calcSeason(); };
+$('eagle').onchange = () => { season = null; seasonHero(); T && renderAll(); calcSeason(); };
 addEventListener('hashchange', show);
 
 // Sovelluksena asennus
@@ -509,7 +521,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 }
 
 function boot() {
-loadTour();
+loadTour().then(() => { if (!season) calcSeason(); });
 let qk = null;
 try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}
 let start = null;
