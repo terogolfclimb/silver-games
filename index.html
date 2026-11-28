@@ -403,10 +403,10 @@ function remember(t) {
   own.push({ id: t.id, name: t.name, date: t.date, own: true });
   store.set('sg-own', JSON.stringify(own.slice(-30)));
 }
-async function getKisa(id) {
-  if (MEM[id]) return MEM[id];
+async function getKisa(id, fresh) {
+  if (MEM[id] && !fresh) return MEM[id];
   if (id === String(SAMPLE.id) && location.protocol === 'file:') return (MEM[id] = fromSample(SAMPLE));
-  const res = await fetch(API + id + '/leaderboard', { headers: { Accept: 'application/json' } });
+  const res = await fetch(API + id + '/leaderboard', { headers: { Accept: 'application/json' }, cache: 'no-cache' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const d = fromApi(await res.json()); d.id = id;
   return (MEM[id] = d);
@@ -479,7 +479,7 @@ async function load() {
   const id = m[1], api = API + id + '/leaderboard';
   $('msg').textContent = 'Haetaan tuloksia…';
   try {
-    const d = await getKisa(id);
+    const d = await getKisa(id, true);
     remember(d);
     use(d, 'Tulokset haettu Golf GameBookista.');
     try { if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + '?k=' + id + location.hash); } catch (e) {}
