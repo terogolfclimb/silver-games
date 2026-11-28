@@ -106,7 +106,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
 <div id="gate" class="gate hide"><form id="gatef">
   <img src="img/hero-800.webp" width="1536" height="1024" alt="Silver Game -porukka golfkentällä" style="width:100%;height:auto;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35)">
   <h2>SilverGameBook</h2>
-  <p style="margin:0;opacity:.85">Pottijako on tarkoitettu Silvereiden porukalle. Kirjoita yhteinen salasana.</p>
+  <p style="margin:0;opacity:.85">SilverGameBook on tarkoitettu Silvereiden porukalle. Kirjoita yhteinen salasana.</p>
   <input id="pw" type="password" autocomplete="current-password" aria-label="Salasana" placeholder="Salasana">
   <button type="submit">Avaa</button>
   <div id="gerr" class="err"></div>
@@ -273,7 +273,7 @@ function renderJako() {
     <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
-    const L = [T.name + ' – pottijako', 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
+    const L = ['SilverGameBook – ' + T.name, 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
     for (const [k, t] of CATS) { L.push(t); R.cats[k].rows.forEach(r => L.push((r.first ? r.pos + '. ' : '    ') + r.p.name + ' ' + r.p[k] + ' – ' + eur(r.amt))); L.push(''); }
     L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
     L.push('', 'Silveripossuun ' + eur(R.piggy));

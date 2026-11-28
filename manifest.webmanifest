@@ -1,7 +1,7 @@
 {
   "name": "SilverGameBook",
   "short_name": "SilverGameBook",
-  "description": "Silver Games -kilpailun pottijako Golf GameBookin tuloksista",
+  "description": "SilverGameBook – Silver Games -kisojen potit Golf GameBookin tuloksista",
   "lang": "fi",
   "start_url": "./",
   "scope": "./",
