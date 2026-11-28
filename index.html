@@ -87,6 +87,7 @@ tr.sum td{border:0;font-weight:700}
 .bar i{display:block;height:18px;border-radius:4px;background:var(--g)}
 .note{background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
+details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
 .hide{display:none}
 .gate.hide{display:none}
 .gate{position:fixed;inset:0;z-index:10;background:var(--gdeep);color:#f4f8ef;display:grid;place-items:center;padding:24px}
@@ -151,6 +152,25 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </header>
 <main class="wrap">
   <div id="msg" class="mut" style="margin:12px 0 0"></div>
+  <details class="card" id="rules">
+    <summary>Säännöt</summary>
+    <p style="margin:10px 0 6px">Osallistuminen 20 c, joka jaetaan neljään lohkoon:</p>
+    <table style="font-size:15px;max-width:360px"><tr><td>Etuysi</td><td class="n">5 c</td></tr><tr><td>Takaysi</td><td class="n">5 c</td></tr><tr><td>18 reikää</td><td class="n">5 c</td></tr><tr><td>Birkut</td><td class="n">5 c</td></tr></table>
+    <p style="margin:14px 0 6px">Osallistujien määrä ja potin jako (sama jokaisessa lohkossa):</p>
+    <table style="font-size:15px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
+      <tr><td>2–9</td><td class="n">1</td><td>1.&nbsp;100&nbsp;%</td></tr>
+      <tr><td>10–19</td><td class="n">2</td><td>1.&nbsp;65&nbsp;%, 2.&nbsp;35&nbsp;%</td></tr>
+      <tr><td>20–29</td><td class="n">3</td><td>1.&nbsp;50&nbsp;%, 2.&nbsp;30&nbsp;%, 3.&nbsp;20&nbsp;%</td></tr>
+      <tr><td>30–39</td><td class="n">4</td><td>1.&nbsp;45&nbsp;%, 2.&nbsp;30&nbsp;%, 3.&nbsp;15&nbsp;%, 4.&nbsp;10&nbsp;%</td></tr>
+      <tr><td>40–</td><td class="n">5</td><td>1.&nbsp;45&nbsp;%, 2.&nbsp;25&nbsp;%, 3.&nbsp;15&nbsp;%, 4.&nbsp;10&nbsp;%, 5.&nbsp;5&nbsp;%</td></tr></table>
+    <ul class="mut" style="padding-left:20px;margin:12px 0 0">
+      <li>Prosenttiosuudet ovat noin-arvoja: summat pyöristetään niin, että ne ovat jaollisia viidellä ja lohkon potti jaetaan kokonaan.</li>
+      <li>Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan, alas kokonaislukuun.</li>
+      <li>Birkku = reiän lyöntitulos yksi alle parin. Birkun arvo = birkkupotti / birkkujen määrä, pyöristetään aina alaspäin.</li>
+      <li>Etuysi, takaysi ja 18 reikää ovat nettotuloksia kisapäivän tasoituksella. Cookella tasoitus lasketaan Yellow-tiiltä.</li>
+      <li>Jäännös menee silveripossuun.</li>
+    </ul>
+  </details>
   <div id="install" class="note hide"></div>
   <nav class="tabs" aria-label="Näkymät">
     <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
@@ -177,16 +197,11 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
       <button type="button" id="usejson" style="margin-top:8px">Käytä liitettyjä tuloksia</button>
     </div>
     <details style="margin-top:10px">
-      <summary>Säännöt ja asetukset</summary>
+      <summary>Asetukset</summary>
       <div class="grid" style="margin-top:8px">
         <div><label class="mut" for="fee">Pelimaksu, c / pelaaja (jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
         <div><label class="mut" for="eagle">Eagle tai parempi</label><select id="eagle"><option value="2">Kaksi birkkua</option><option value="1">Yksi birkku</option><option value="0">Ei birkku</option></select></div>
       </div>
-      <table style="margin-top:10px;font-size:14px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
-        <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–19</td><td class="n">2</td><td>65 / 35 %</td></tr>
-        <tr><td>20–29</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>30–39</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
-        <tr><td>40–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
-      <p class="mut">Summat ovat kolikoita (c). Ne pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
     </details>
   </section>
 </main>
