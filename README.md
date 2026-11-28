@@ -22,7 +22,7 @@ Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`. Kisat-välilehdel
 - Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon.
 - Birkku = reiän lyöntitulos yksi alle parin (brutto). Birkun arvo = birkkupotti / birkkujen määrä alas täyteen euroon. Eagle kahtena birkkuna (vaihdettavissa).
 - Jäännös menee silveripossuun.
-- Tasoitus: netto lasketaan pelitasoituksella, joka jaetaan reikien HCP-numeroiden mukaan. Kun Golf GameBookin kisassa ei ole tasoituksia (Cooke-kisat), sovellus laskee pelitasoituksen itse Yellow-tiiltä: indeksi × slope / 113 + (CR − par).
+- Tulokset (netto) tulevat Golf GameBookista sellaisenaan; sovellus ei muuta niitä.
 
 ## Tekniikka
 
