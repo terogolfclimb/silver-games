@@ -115,7 +115,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
     <h1>Silvereiden pottijako</h1>
     <div class="sub" id="tname">–</div>
-    <div class="pot" id="potbig">0 c</div>
+    <div class="pot" id="potbig">0 coins</div>
     <div class="potl" id="potl">potti</div>
     <div class="season" id="seasonpot">Kauden potti lasketaan…</div>
   </div>
@@ -197,6 +197,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UNIT = 'c'; // kolikot (coins)
 const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 }) + '\u00a0' + UNIT;
+const coins = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 }) + '\u00a0coins'; // yläosan vihreä alue
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const CATS = [['out', 'Etuysi'], ['in', 'Takaysi'], ['tot', '18 reikää']];
 
@@ -264,8 +265,8 @@ function compute(t = T) {
 function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
-  $('potbig').textContent = eur(R.pot);
-  $('potl').textContent = R.n + ' osallistujaa × ' + eur(R.fee) + ' · lohkoon ' + eur(R.lohko);
+  $('potbig').textContent = coins(R.pot);
+  $('potl').textContent = R.n + ' osallistujaa × ' + coins(R.fee) + ' · lohkoon ' + coins(R.lohko);
   renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat();
 }
 
@@ -443,7 +444,7 @@ async function openKisa(id) {
 let seasonRun = null;
 function calcSeason() { return seasonRun || (seasonRun = doSeason().finally(() => { seasonRun = null; })); }
 function seasonHero() {
-  $('seasonpot').innerHTML = season ? `Kauden potti <b>${eur(season.pot)}</b> · ${season.kisat.length} kisaa` : 'Kauden potti lasketaan…';
+  $('seasonpot').innerHTML = season ? `Kauden potti <b>${coins(season.pot)}</b> · ${season.kisat.length} kisaa` : 'Kauden potti lasketaan…';
 }
 async function doSeason() {
   const msg = t => { if ($('seasonmsg')) $('seasonmsg').textContent = t; };
