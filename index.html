@@ -113,7 +113,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
     <h1>Silvereiden pottijako</h1>
     <div class="sub" id="tname">–</div>
-    <div class="pot" id="potbig">0 €</div>
+    <div class="pot" id="potbig">0</div>
     <div class="potl" id="potl">potti</div>
   </div>
   <svg viewBox="0 0 600 300" role="img" aria-label="Viheriö, lippu, hiekkaesteen reuna, golfpallo ja kolikkopino">
@@ -144,7 +144,6 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <ellipse cx="500" cy="285" rx="60" ry="12" fill="#0f3320" opacity=".45"/>
     <use href="#c" x="496" y="268"/><use href="#c" x="500" y="252"/><use href="#c" x="494" y="236"/><use href="#c" x="499" y="220"/><use href="#c" x="503" y="204"/>
     <use href="#c" x="430" y="282" transform="rotate(-8 430 282)"/>
-    <text x="499" y="209" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="15" fill="#8f6a08">€</text>
   </svg>
 </header>
 <main class="wrap">
@@ -167,14 +166,14 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <details style="margin-top:10px">
       <summary>Säännöt ja asetukset</summary>
       <div class="grid" style="margin-top:8px">
-        <div><label class="mut" for="fee">Pelimaksu (€ / pelaaja, jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
+        <div><label class="mut" for="fee">Pelimaksu / pelaaja (jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
         <div><label class="mut" for="eagle">Eagle tai parempi</label><select id="eagle"><option value="2">Kaksi birkkua</option><option value="1">Yksi birkku</option><option value="0">Ei birkku</option></select></div>
       </div>
       <table style="margin-top:10px;font-size:14px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
         <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–20</td><td class="n">2</td><td>65 / 35 %</td></tr>
         <tr><td>21–30</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>31–45</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
         <tr><td>46–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
-      <p class="mut">Summat pyöristetään 5 euroon niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon. Birkun arvo pyöristetään alas täyteen euroon. Jäännös menee silveripossuun.</p>
+      <p class="mut">Summat pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
     </details>
   </section>
   <div id="install" class="note hide"></div>
@@ -193,7 +192,7 @@ const SAMPLE = {"id":83870,"name":"SG Mestis 2026","club":"Lahden Golf","course"
 const API = 'https://tournament-api.golfgamebook.com/api/1/site/tournament/';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 }) + ' €';
+const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 });
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const CATS = [['out', 'Etuysi'], ['in', 'Takaysi'], ['tot', '18 reikää']];
 
@@ -262,7 +261,7 @@ function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
   $('potbig').textContent = eur(R.pot);
-  $('potl').textContent = R.n + ' osallistujaa × ' + R.fee + ' € · lohkoon ' + eur(R.lohko);
+  $('potl').textContent = R.n + ' osallistujaa × ' + R.fee + ' · lohkoon ' + eur(R.lohko);
   renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat();
 }
 
@@ -270,14 +269,14 @@ function renderJako() {
   let h = '<div class="grid">';
   for (const [k, t] of CATS) {
     const c = R.cats[k];
-    h += `<div class="card"><h3>${t}<small>${eur(R.lohko)}</small></h3><table><tr><th class="pos">Sija</th><th>Pelaaja</th><th class="n">Netto</th><th class="n">€</th></tr>` +
+    h += `<div class="card"><h3>${t}<small>${eur(R.lohko)}</small></h3><table><tr><th class="pos">Sija</th><th>Pelaaja</th><th class="n">Netto</th><th class="n">Jako</th></tr>` +
       c.rows.map(r => `<tr><td class="pos">${r.first ? r.pos + '.' : ''}</td><td>${esc(r.p.name)}</td><td class="n">${r.p[k]}</td><td class="n money">${eur(r.amt)}</td></tr>`).join('') +
       `<tr class="sum"><td></td><td>Jaettu</td><td></td><td class="n">${eur(c.paid)}</td></tr></table></div>`;
   }
   h += `<div class="card"><h3>Birkut<small>${eur(R.lohko)}</small></h3><div class="kpis"><div class="kpi"><b>${R.nb}</b><span>birkkua</span></div><div class="kpi"><b>${eur(R.per)}</b><span>per birkku</span></div></div>
-    <p class="mut">${R.nb} × ${R.per} € = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
+    <p class="mut">${R.nb} × ${R.per} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
-    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + p + ' €').join(', ')}</p>
+    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + p).join(', ')}</p>
     <button type="button" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
@@ -304,12 +303,12 @@ function renderOma() {
   h += `<div class="kpis"><div class="kpi"><b class="money">${eur(p.money)}</b><span>potista yhteensä</span></div><div class="kpi"><b>${p.done ? p.tot : '–'}</b><span>netto 18 r</span></div><div class="kpi"><b>${p.done ? p.gross : '–'}</b><span>brutto</span></div><div class="kpi"><b>${p.birdies}</b><span>birkkua</span></div><div class="kpi"><b>${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</b><span>pelitasoitus</span></div></div>`;
   if (!p.done) h += '<p class="err">Kierros on kesken, joten pelaajaa ei sijoiteta.</p>';
   else {
-    h += '<table><tr><th>Lohko</th><th class="n">Netto</th><th class="n">Sija</th><th class="n">€</th><th>Palkintoraja</th></tr>';
+    h += '<table><tr><th>Lohko</th><th class="n">Netto</th><th class="n">Sija</th><th class="n">Jako</th><th>Palkintoraja</th></tr>';
     for (const [k, t] of CATS) {
       const c = R.cats[k], gap = c.last == null ? '' : p.won[k] ? 'Palkinnoilla' : (p[k] - c.last) + ' lyönti' + (p[k] - c.last === 1 ? '' : 'ä') + ' rajaan (' + c.last + ')';
       h += `<tr><td>${t}</td><td class="n">${p[k]}</td><td class="n">${p.pos[k]}.</td><td class="n money">${eur(p.won[k] || 0)}</td><td class="mut">${gap}</td></tr>`;
     }
-    h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${R.per} € / birkku</td></tr></table>`;
+    h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${R.per} / birkku</td></tr></table>`;
   }
   h += '</div><div class="card"><h3>Tuloskortti<small>ympyrä = birkku, neliö = bogi tai huonompi</small></h3><div class="sc"><table>';
   const cell = (x, i) => { if (x == null) return '<td>·</td>'; const d = T.par[i] - x; return `<td>${d >= 2 ? `<span class="bd eg">${x}</span>` : d === 1 ? `<span class="bd">${x}</span>` : d <= -1 ? `<span class="bo">${x}</span>` : x}</td>`; };
@@ -328,14 +327,14 @@ function renderBirkut() {
   let h = `<div class="card"><h3>Birkut rei'ittäin<small>${R.nb} kpl á ${eur(R.per)}</small></h3><div class="bars">` +
     R.holes.map((c, i) => `<div class="bar"><span>${i + 1} <span class="mut">p${T.par[i]}</span></span><i style="width:${c / mx * 100}%;${c ? '' : 'background:var(--line);width:4px'}"></i><span class="n">${c}</span></div>`).join('') + '</div></div>';
   const list = R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies || a.name.localeCompare(b.name, 'fi'));
-  h += `<div class="card"><h3>Birkuttajat<small>${list.length} pelaajaa</small></h3><table><tr><th>Pelaaja</th><th>Reiät</th><th class="n">Kpl</th><th class="n">€</th></tr>` +
+  h += `<div class="card"><h3>Birkuttajat<small>${list.length} pelaajaa</small></h3><table><tr><th>Pelaaja</th><th>Reiät</th><th class="n">Kpl</th><th class="n">Jako</th></tr>` +
     list.map(p => `<tr><td>${esc(p.name)}</td><td class="mut">${p.bh.join(', ')}</td><td class="n">${p.birdies}</td><td class="n money">${eur(p.won.b)}</td></tr>`).join('') +
     `<tr class="sum"><td>Yhteensä</td><td></td><td class="n">${R.nb}</td><td class="n">${eur(R.nb * R.per)}</td></tr></table></div>`;
   $('v-birkut').innerHTML = h;
 }
 
 function renderPelaajat() {
-  const cols = [['name', 'Pelaaja'], ['hcp', 'PHCP'], ['out', 'Etu'], ['in', 'Taka'], ['tot', '18 r'], ['gross', 'Brutto'], ['birdies', 'Birkut'], ['money', '€']];
+  const cols = [['name', 'Pelaaja'], ['hcp', 'PHCP'], ['out', 'Etu'], ['in', 'Taka'], ['tot', '18 r'], ['gross', 'Brutto'], ['birdies', 'Birkut'], ['money', 'Jako']];
   const desc = sortKey === 'birdies' || sortKey === 'money';
   const list = R.ps.slice().sort((a, b) => (b.done - a.done) || (sortKey === 'name' ? a.name.localeCompare(b.name, 'fi') : desc ? b[sortKey] - a[sortKey] : sortKey === 'hcp' ? b.hcp - a.hcp : a[sortKey] - b[sortKey]) || a.tot - b.tot);
   let h = `<div class="card"><input id="q" placeholder="Hae pelaajaa" aria-label="Hae pelaajaa"><p class="mut">Napauta sarakkeen otsikkoa järjestääksesi, nimeä nähdäksesi pelaajan potin.</p><div class="sc"><table style="min-width:560px"><tr>` +
