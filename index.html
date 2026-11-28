@@ -31,6 +31,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
 .hero{background:var(--gdeep);color:#f4f8ef;padding:calc(clamp(20px,4vw,44px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 0 max(5vw,16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:end}
+.back{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin-bottom:12px;border-radius:999px;background:rgba(255,255,255,.14);color:#f4f8ef;font-weight:700;text-decoration:none}
+.back:hover{background:rgba(255,255,255,.24)}
 .hero h1{font-size:clamp(30px,5vw,48px);text-wrap:balance}
 .hero .sub{opacity:.85;margin:8px 0 14px}
 .pot{font-family:Archivo;font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1;white-space:nowrap}
@@ -108,6 +110,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </form></div>
 <header class="hero">
   <div>
+    <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
     <h1>Silvereiden pottijako</h1>
     <div class="sub" id="tname">–</div>
     <div class="pot" id="potbig">0 €</div>
@@ -176,7 +179,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
   </section>
   <div id="install" class="note hide"></div>
   <nav class="tabs" aria-label="Näkymät">
-    <a href="#kisat" data-t="kisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
+    <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
   </nav>
   <section id="v-kisat" class="hide"></section>
   <section id="v-jako"></section>
@@ -351,6 +354,9 @@ function show() {
   const t = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   VIEWS.forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+  const inKisa = t !== 'kisat';
+  $('back').classList.toggle('hide', !inKisa);
+  $('tabkisat').textContent = inKisa ? '← Kisat' : 'Kisat';
 }
 
 // Kauden kilpailut (uusin ensin). Lisää uusi kisa tähän listaan.
