@@ -139,7 +139,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
       <li>Prosenttiosuudet ovat noin-arvoja: summat pyöristetään niin, että ne ovat jaollisia viidellä ja lohkon potti jaetaan kokonaan.</li>
       <li>Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan, alas kokonaislukuun.</li>
       <li>Birkku = reiän lyöntitulos yksi alle parin. Birkun arvo = birkkupotti / birkkujen määrä, pyöristetään aina alaspäin.</li>
-      <li>Etuysi, takaysi ja 18 reikää lasketaan Golf GameBookin tuloksista sellaisenaan (netto).</li>
+      <li>Etuysi, takaysi ja 18 reikää lasketaan Golf GameBookin nettotuloksista sellaisenaan. Poikkeus Cooke: tasoituslyönnit jaetaan Silvereiden omilla reikien HCP-numeroilla (esim. 7 lyöntiä: 3 etuysille, 4 takaysille).</li>
       <li>Jäännös menee silveripossuun.</li>
     </ul>
   </details>
@@ -205,10 +205,32 @@ function fromApi(j) {
   for (const p of d.primary.players || []) {
     const r = p.rounds && p.rounds[0]; if (!r) continue;
     const g = r.strokes.map(num), nt = r.score.map(num);
-    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
+    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
   }
-  return { id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
+  return { cooke: /cooke/i.test(r0.courseName || ''), id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
     date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
+}
+
+// Cooke-poikkeus: Silvereissä tasoituslyönnit jaetaan Cookella Silvereiden omilla reikien HCP-numeroilla
+// (NexGolf), ei Golf GameBookin. Pelitasoitus: Golf GameBookin pelitasoitus, tai jos se on 0 (Cooke-kisat),
+// kisapäivän indeksistä Yellow-tiiltä (CR 70,5, slope 130, par 72) kisan indeksirajalla.
+const COOKE_SI = [4, 8, 2, 18, 16, 10, 12, 6, 14, 3, 5, 11, 13, 7, 15, 9, 17, 1];
+const COOKE_TEE = { name: 'Yellow', cr: 70.5, slope: 130, par: 72 };
+function silverCooke(t, info) {
+  const tr = info && (info.tournament || info);
+  const lim = tr && tr.individualHcpIndexLimitEnabled && tr.menHcpIndexLimit ? -tr.menHcpIndexLimit : 54;
+  for (const p of t.players) {
+    let ph = -(p.hcp || 0);
+    if (!ph && p.index) ph = Math.floor(Math.min(-p.index, lim) * COOKE_TEE.slope / 113 + (COOKE_TEE.cr - COOKE_TEE.par) + 0.5);
+    p.hcp = -ph;
+    p.nt = p.g.map((x, i) => {
+      if (x == null) return null;
+      const si = COOKE_SI[i], q = Math.abs(ph);
+      const st = Math.floor(q / 18) + (ph >= 0 ? (si <= q % 18 ? 1 : 0) : (si > 18 - q % 18 ? 1 : 0));
+      return ph >= 0 ? x - st : x + st;
+    });
+  }
+  t.hcpNote = 'Cooke: tasoituslyönnit jaettu Silvereiden reikien HCP-numeroilla, pelitasoitus kisapäivän indeksistä Yellow-tiiltä.';
 }
 
 function shares(n) { return n <= 9 ? [100] : n <= 19 ? [65, 35] : n <= 29 ? [50, 30, 20] : n <= 39 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
@@ -269,7 +291,7 @@ function renderJako() {
   h += `<div class="card"><h3>Birkut<small>${eur(R.lohko)}</small></h3><div class="kpis"><div class="kpi"><b>${R.nb}</b><span>birkkua</span></div><div class="kpi"><b>${eur(R.per)}</b><span>per birkku</span></div></div>
     <p class="mut">${R.nb} × ${eur(R.per)} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
-    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>
+    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>${T.hcpNote ? `<p class="mut">${esc(T.hcpNote)}</p>` : ''}
     <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
@@ -416,6 +438,11 @@ async function getKisa(id, fresh) {
   const res = await fetch(API + id + '/leaderboard', { headers: { Accept: 'application/json' }, cache: 'no-cache' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const d = fromApi(await res.json()); d.id = id;
+  if (d.cooke && d.par.length === 18) {
+    let info = null;
+    try { const r2 = await fetch(API + id, { headers: { Accept: 'application/json' } }); if (r2.ok) info = await r2.json(); } catch (e) {}
+    silverCooke(d, info);
+  }
   return (MEM[id] = d);
 }
 const fdate = d => d ? d.split('-').reverse().map(Number).join('.') : '';
