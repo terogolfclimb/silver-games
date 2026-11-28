@@ -150,12 +150,22 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
   </svg>
 </header>
 <main class="wrap">
-  <section class="card">
+  <div id="msg" class="mut" style="margin:12px 0 0"></div>
+  <div id="install" class="note hide"></div>
+  <nav class="tabs" aria-label="Näkymät">
+    <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
+  </nav>
+  <section id="v-kisat" class="hide"></section>
+  <section id="v-jako"></section>
+  <section id="v-oma" class="hide"></section>
+  <section id="v-birkut" class="hide"></section>
+  <section id="v-pelaajat" class="hide"></section>
+  <section class="card hide" id="srccard">
+    <h3>Muu kilpailu<small>Golf GameBook -osoite</small></h3>
     <form class="src" id="srcf">
       <input id="url" aria-label="Golf GameBook -kilpailusivun osoite" placeholder="https://tournament-site.golfgamebook.com/tournament/…">
-      <button type="submit">Laske jako</button>
+      <button type="submit">Hae kisa</button>
     </form>
-    <div id="msg" class="mut" style="margin-top:8px"></div>
     <div id="paste" class="note hide">
       <p style="margin:0 0 6px"><b>Tämä sivu ei voi hakea tuloksia suoraan Golf GameBookista.</b> Hae ne näin:</p>
       <ol style="margin:0 0 8px;padding-left:20px">
@@ -179,15 +189,6 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
       <p class="mut">Summat ovat kolikoita (c). Ne pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
     </details>
   </section>
-  <div id="install" class="note hide"></div>
-  <nav class="tabs" aria-label="Näkymät">
-    <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
-  </nav>
-  <section id="v-kisat" class="hide"></section>
-  <section id="v-jako"></section>
-  <section id="v-oma" class="hide"></section>
-  <section id="v-birkut" class="hide"></section>
-  <section id="v-pelaajat" class="hide"></section>
 </main>
 <script>
 {
@@ -282,7 +283,7 @@ function renderJako() {
     <p class="mut">${R.nb} × ${eur(R.per)} = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
     <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>
-    <button type="button" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
+    <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
     const L = [T.name + ' – pottijako', 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
@@ -293,6 +294,8 @@ function renderJako() {
     copyText(L.join('\n'));
   };
   $('copylink').onclick = () => copyText(shareUrl());
+  $('refresh').classList.toggle('hide', !T.id);
+  $('refresh').onclick = () => { $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + T.id; load(); };
   $('copylink').classList.toggle('hide', !(location.protocol.startsWith('http') && T.id && !/claude\.ai|claudeusercontent/.test(location.host)));
 }
 
@@ -358,6 +361,7 @@ function show() {
   const t = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   VIEWS.forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+  $('srccard').classList.toggle('hide', t !== 'kisat' && $('paste').classList.contains('hide'));
   const inKisa = t !== 'kisat';
   $('back').classList.toggle('hide', !inKisa);
   $('tabkisat').textContent = inKisa ? '← Kisat' : 'Kisat';
@@ -420,7 +424,7 @@ function renderKisat() {
     return `<div class="kisa${T && T.id === k.id ? ' on' : ''}"><div class="d">${d ? Number(d) + '.' + Number(m) + '.' : ''}<small>${y || ''}</small></div>
       <div><b>${esc(k.name)}</b><span class="mut">${k.own ? 'Itse haettu' : esc(k.place || '')}</span></div>
       <button type="button"${T && T.id === k.id ? ' class="sec"' : ''} data-k="${esc(k.id)}">${T && T.id === k.id ? 'Valittu' : 'Avaa'}</button></div>`;
-  }).join('') + `<p class="mut">Muun kilpailun saat liittämällä sen Golf GameBook -osoitteen yläkenttään.</p></div>`;
+  }).join('') + `</div>`;
   h += `<div class="card"><h3>Kauden potit<small>${KISAT.length} kisaa</small></h3>`;
   if (!season) h += `<p class="mut">Laskee, paljonko kukin on voittanut potista kauden kilpailuissa yhteensä.</p><button type="button" id="seasonbtn">Laske kauden potit</button><div id="seasonmsg" class="mut"></div>`;
   else {
@@ -468,8 +472,9 @@ async function doSeason() {
 }
 
 function use(data, note) {
+  $('paste').classList.add('hide');
   T = data; renderAll(); show();
-  $('msg').innerHTML = note; $('paste').classList.add('hide');
+  $('msg').innerHTML = note;
   if (T.id) $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + T.id;
 }
 
@@ -486,11 +491,12 @@ async function load() {
   } catch (e) {
     $('msg').textContent = '';
     $('apiurl').href = api; $('apiurl').textContent = api.replace('https://', '');
-    $('paste').classList.remove('hide');
+    $('paste').classList.remove('hide'); show();
+    $('srccard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
-$('srcf').onsubmit = e => { e.preventDefault(); load(); };
+$('srcf').onsubmit = async e => { e.preventDefault(); const before = T; await load(); if (T !== before) location.hash = '#jako'; };
 $('usejson').onclick = () => {
   try {
     const d = fromApi(JSON.parse($('json').value));
@@ -531,7 +537,7 @@ if (qk && /^\d+$/.test(qk)) { use(fromSample(SAMPLE), ''); $('url').value = 'htt
 else if (start) use(start, 'Viimeksi käytetyt tulokset.');
 else {
   MEM[String(SAMPLE.id)] = fromSample(SAMPLE);
-  use(MEM[String(SAMPLE.id)], 'Valitse kilpailu listasta tai liitä Golf GameBook -osoite yllä olevaan kenttään.');
+  use(MEM[String(SAMPLE.id)], '');
   if (!location.hash) location.hash = '#kisat';
 }
 }
