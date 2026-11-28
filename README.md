@@ -13,10 +13,10 @@ Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`. Kisat-välilehdel
 | Osallistujia | Jakajia | Jako |
 |---|---|---|
 | 2–9 | 1 | 100 % |
-| 10–20 | 2 | 65 / 35 % |
-| 21–30 | 3 | 50 / 30 / 20 % |
-| 31–45 | 4 | 45 / 30 / 15 / 10 % |
-| 46– | 5 | 45 / 25 / 15 / 10 / 5 % |
+| 10–19 | 2 | 65 / 35 % |
+| 20–29 | 3 | 50 / 30 / 20 % |
+| 30–39 | 4 | 45 / 30 / 15 / 10 % |
+| 40– | 5 | 45 / 25 / 15 / 10 / 5 % |
 
 - Summat pyöristetään 5 euroon niin, että lohkon potti jaetaan kokonaan: ensin alas viiteen, jäljelle jäävät vitoset sijoille, joilta pyöristys vei eniten (viimeinen sija viimeisenä). Esim. 48 osallistujaa → 110 / 60 / 35 / 25 / 10 €.
 - Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon.

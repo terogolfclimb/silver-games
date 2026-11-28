@@ -183,9 +183,9 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
         <div><label class="mut" for="eagle">Eagle tai parempi</label><select id="eagle"><option value="2">Kaksi birkkua</option><option value="1">Yksi birkku</option><option value="0">Ei birkku</option></select></div>
       </div>
       <table style="margin-top:10px;font-size:14px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
-        <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–20</td><td class="n">2</td><td>65 / 35 %</td></tr>
-        <tr><td>21–30</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>31–45</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
-        <tr><td>46–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
+        <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–19</td><td class="n">2</td><td>65 / 35 %</td></tr>
+        <tr><td>20–29</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>30–39</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
+        <tr><td>40–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
       <p class="mut">Summat ovat kolikoita (c). Ne pyöristetään viitosiin niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas kokonaislukuun. Birkun arvo pyöristetään alas kokonaislukuun. Jäännös menee silveripossuun.</p>
     </details>
   </section>
@@ -224,7 +224,7 @@ function fromApi(j) {
     date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
 }
 
-function shares(n) { return n <= 9 ? [100] : n <= 20 ? [65, 35] : n <= 30 ? [50, 30, 20] : n <= 45 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
+function shares(n) { return n <= 9 ? [100] : n <= 19 ? [65, 35] : n <= 29 ? [50, 30, 20] : n <= 39 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
 function prizeList(pot, pct) {
   const raw = pct.map(p => pot * p / 100), out = raw.map(r => Math.floor(r / 5) * 5);
   let left = pot - out.reduce((a, b) => a + b, 0);
