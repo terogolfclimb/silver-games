@@ -1,6 +1,6 @@
-# Silvereiden pottijako
+# SilverGameBook
 
-Golfkilpailun (Silver Games, Lahden Golf) pottijako Golf GameBookin tuloksista. Omistaja kirjoittaa suomea; vastaa suomeksi.
+SilverGameBook: golfkilpailun (Silver Games, Lahden Golf) pottijako Golf GameBookin tuloksista. Omistaja kirjoittaa suomea; vastaa suomeksi.
 
 - `index.html` – koko sovellus (HTML, CSS, JS samassa tiedostossa), asennettava PWA: `manifest.webmanifest`, `sw.js` (nosta `CACHE`-versiota muutosten jälkeen), kuvakkeet `icons/`. Julkaistaan GitHub Pagesilla haarasta `claude/eloquent-newton-w7z09z`. Säännöt README.md:ssä.
 - Rajapinta: `https://tournament-api.golfgamebook.com/api/1/site/tournament/{id}/leaderboard` → `data.rounds[0].par`, `data.primary.players[].rounds[0]` (`strokes` = brutto, `score` = netto reikäkohtaisesti, `playingHcp` negatiivinen = tasoitus). Ei kirjautumista, CORS sallittu.

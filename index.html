@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Silvereiden pottijako</title>
+<title>SilverGameBook</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17492c">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Silverit">
+<meta name="apple-mobile-web-app-title" content="SilverGameBook">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -105,7 +105,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
 <body>
 <div id="gate" class="gate hide"><form id="gatef">
   <img src="img/hero-800.webp" width="1536" height="1024" alt="Silver Game -porukka golfkentällä" style="width:100%;height:auto;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35)">
-  <h2>Silverit</h2>
+  <h2>SilverGameBook</h2>
   <p style="margin:0;opacity:.85">Pottijako on tarkoitettu Silvereiden porukalle. Kirjoita yhteinen salasana.</p>
   <input id="pw" type="password" autocomplete="current-password" aria-label="Salasana" placeholder="Salasana">
   <button type="submit">Avaa</button>
@@ -114,7 +114,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
 <header class="hero">
   <div>
     <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
-    <h1>Silvereiden pottijako</h1>
+    <h1>SilverGameBook</h1>
     <div class="sub" id="tname">–</div>
     <div class="pot" id="potbig">0 coins</div>
     <div class="potl" id="potl">potti</div>
@@ -533,7 +533,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
     if (ios) { box.innerHTML = '<b>Asenna sovelluksena:</b> napauta Safarin jakopainiketta (neliö ja nuoli ylös) ja valitse <b>Lisää Koti-valikkoon</b>.'; box.classList.remove('hide'); }
     addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); ev = e;
-      box.innerHTML = '<b>Asenna Silverit puhelimeesi sovellukseksi.</b> <button type="button" id="inst" style="margin-top:8px">Asenna sovellus</button>';
+      box.innerHTML = '<b>Asenna SilverGameBook puhelimeesi sovellukseksi.</b> <button type="button" id="inst" style="margin-top:8px">Asenna sovellus</button>';
       box.classList.remove('hide');
       $('inst').onclick = () => { ev.prompt(); ev.userChoice.finally(() => box.classList.add('hide')); };
     });

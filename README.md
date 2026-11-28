@@ -1,4 +1,4 @@
-# Silvereiden pottijako
+# SilverGameBook
 
 Laskee Silver Games -kilpailun pottijaon suoraan Golf GameBookin kilpailusivulta.
 
