@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silvereiden pottijako</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clubhouse noticeboard, friendly and exact; money and golf scores first.
+   IDEA: a scorecard and prize envelope pinned on the 19th hole board.
+   PICTURE: an illustrated green with flag, bunker and a stack of coins that is the pot.
+   COLOUR and TYPE: fairway green ground, white cards, flag yellow accent; Archivo + Public Sans.
+   LAYOUT: hero band with pot total and picture, source row, then tabs: Jako, Oma potti, Birkut, Pelaajat. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f5ef,#0f1a13);--ink:light-dark(#14221a,#e8efe8);--mut:light-dark(#5a6a5f,#9fb0a4);
+ --card:light-dark(#ffffff,#16241b);--line:light-dark(#dfe5da,#26392c);
+ --g:light-dark(#1d6b3e,#4cc27c);--gdeep:#17492c;--gold:#f2c230;--red:#d8432f;--chip:light-dark(#e8f2ea,#1c3324)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+.hero{background:var(--gdeep);color:#f4f8ef;padding:clamp(20px,4vw,44px) max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:end}
+.hero h1{font-size:clamp(30px,5vw,48px);text-wrap:balance}
+.hero .sub{opacity:.85;margin:8px 0 14px}
+.pot{font-family:Archivo;font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1;white-space:nowrap}
+.potl{font-size:14px;opacity:.85;margin-bottom:18px}
+.hero svg{width:100%;height:auto;display:block}
+.wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.src{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.src input{flex:1 1 260px}
+input,select,textarea{font:16px "Public Sans",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:110px;font-size:13px}
+button{font:700 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--g);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--g);border:1px solid var(--g)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}
+.err{color:var(--red);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0;position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;background:var(--chip)}
+.tabs a.on{background:var(--g);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.grid .card{margin:0}
+h2{font-size:22px;margin-bottom:8px}
+h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+h3 small{font:600 14px "Public Sans";color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.n{text-align:right;white-space:nowrap}
+tr.sum td{border:0;font-weight:700}
+.pos{width:2.4em;color:var(--mut)}
+.money{font-weight:700;color:var(--g)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--chip);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:800 26px Archivo;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.sc{overflow-x:auto}.sc table{min-width:620px;font-size:14px}
+.sc td,.sc th{text-align:center;padding:5px 3px}
+.sc th:first-child,.sc td:first-child{text-align:left}
+.bd{display:inline-block;min-width:26px;border-radius:50%;border:2px solid var(--red);line-height:22px}
+.eg{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
+.bo{display:inline-block;min-width:26px;border:2px solid var(--mut);line-height:22px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:18px;border-radius:4px;background:var(--g)}
+.note{background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.hide{display:none}
+.copyok{color:var(--g);font-weight:700;margin-left:8px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{max-width:520px;margin:0 auto}}
+@media(max-width:600px){table{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.flag{transform-origin:0 50%;animation:wave 2.6s ease-in-out infinite}@keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>Silvereiden pottijako</h1>
+    <div class="sub" id="tname">–</div>
+    <div class="pot" id="potbig">0 €</div>
+    <div class="potl" id="potl">potti</div>
+  </div>
+  <svg viewBox="0 0 600 300" role="img" aria-label="Viheriö, lippu, hiekkaesteen reuna, golfpallo ja kolikkopino">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c6b45"/><stop offset="1" stop-color="#17492c"/></linearGradient>
+      <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9a5c"/><stop offset="1" stop-color="#2a7444"/></linearGradient>
+      <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cbf72"/><stop offset="1" stop-color="#3d9a58"/></linearGradient>
+      <radialGradient id="green" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#9fe08a"/><stop offset="1" stop-color="#5fb866"/></radialGradient>
+      <radialGradient id="ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e9eee6"/><stop offset="1" stop-color="#b9c4b6"/></radialGradient>
+      <linearGradient id="coin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c99412"/><stop offset=".45" stop-color="#ffd84d"/><stop offset="1" stop-color="#b9850c"/></linearGradient>
+      <g id="c"><ellipse cx="0" cy="8" rx="34" ry="11" fill="#8f6a08"/><rect x="-34" y="0" width="68" height="8" fill="url(#coin)"/><ellipse cx="0" cy="0" rx="34" ry="11" fill="#ffd84d" stroke="#c99412" stroke-width="2"/><ellipse cx="0" cy="0" rx="24" ry="7" fill="none" stroke="#e0ad1c" stroke-width="2"/></g>
+      <g id="tree"><rect x="-3" y="-6" width="6" height="16" fill="#3b2a17"/><circle cy="-22" r="18" fill="#1f5a35"/><circle cx="-9" cy="-14" r="13" fill="#256b3f"/><circle cx="8" cy="-30" r="10" fill="#2f7c4a"/></g>
+    </defs>
+    <rect width="600" height="300" fill="url(#sky)"/>
+    <circle cx="520" cy="60" r="34" fill="#ffe7a1" opacity=".25"/>
+    <use href="#tree" x="70" y="150"/><use href="#tree" x="110" y="160" transform="scale(1)"/><use href="#tree" x="470" y="148"/>
+    <path d="M0 175 C120 140 260 150 360 165 S540 150 600 160 V300 H0Z" fill="url(#hill1)"/>
+    <path d="M0 215 C140 190 300 195 420 210 S560 205 600 200 V300 H0Z" fill="url(#hill2)"/>
+    <ellipse cx="250" cy="228" rx="150" ry="34" fill="#2f8a4b" opacity=".6"/>
+    <ellipse cx="248" cy="222" rx="140" ry="30" fill="url(#green)"/>
+    <ellipse cx="120" cy="262" rx="70" ry="16" fill="#e8d39a"/><ellipse cx="116" cy="258" rx="60" ry="11" fill="#f4e4b4"/>
+    <ellipse cx="270" cy="224" rx="9" ry="3.5" fill="#173a23"/>
+    <rect x="268.5" y="120" width="3" height="104" fill="#f4f8ef"/>
+    <path class="flag" d="M271 121 L321 133 L271 147Z" fill="#f2c230"/>
+    <ellipse cx="218" cy="242" rx="11" ry="3" fill="#173a23" opacity=".35"/>
+    <circle cx="216" cy="232" r="10" fill="url(#ball)"/>
+    <g fill="#c6cfc3"><circle cx="212" cy="229" r="1.3"/><circle cx="217" cy="227" r="1.3"/><circle cx="220" cy="232" r="1.3"/><circle cx="214" cy="235" r="1.3"/></g>
+    <ellipse cx="500" cy="285" rx="60" ry="12" fill="#0f3320" opacity=".45"/>
+    <use href="#c" x="496" y="268"/><use href="#c" x="500" y="252"/><use href="#c" x="494" y="236"/><use href="#c" x="499" y="220"/><use href="#c" x="503" y="204"/>
+    <use href="#c" x="430" y="282" transform="rotate(-8 430 282)"/>
+    <text x="499" y="209" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="15" fill="#8f6a08">€</text>
+  </svg>
+</header>
+<main class="wrap">
+  <section class="card">
+    <form class="src" id="srcf">
+      <input id="url" aria-label="Golf GameBook -kilpailusivun osoite" placeholder="https://tournament-site.golfgamebook.com/tournament/…">
+      <button type="submit">Laske jako</button>
+    </form>
+    <div id="msg" class="mut" style="margin-top:8px"></div>
+    <div id="paste" class="note hide">
+      <p style="margin:0 0 6px"><b>Tämä sivu ei voi hakea tuloksia suoraan Golf GameBookista.</b> Hae ne näin:</p>
+      <ol style="margin:0 0 8px;padding-left:20px">
+        <li>Avaa tämä linkki: <a id="apiurl" href="#" target="_blank" rel="noopener"></a></li>
+        <li>Valitse sivulta kaikki teksti ja kopioi se.</li>
+        <li>Liitä teksti alla olevaan kenttään.</li>
+      </ol>
+      <textarea id="json" aria-label="Golf GameBookin tulosdata" placeholder='{"success":true, …'></textarea>
+      <button type="button" id="usejson" style="margin-top:8px">Käytä liitettyjä tuloksia</button>
+    </div>
+    <details style="margin-top:10px">
+      <summary>Säännöt ja asetukset</summary>
+      <div class="grid" style="margin-top:8px">
+        <div><label class="mut" for="fee">Pelimaksu (€ / pelaaja, jaetaan neljään lohkoon)</label><input id="fee" type="number" min="4" step="4" value="20"></div>
+        <div><label class="mut" for="eagle">Eagle tai parempi</label><select id="eagle"><option value="2">Kaksi birkkua</option><option value="1">Yksi birkku</option><option value="0">Ei birkku</option></select></div>
+      </div>
+      <table style="margin-top:10px;font-size:14px"><tr><th>Osallistujia</th><th class="n">Jakajia</th><th>Jako</th></tr>
+        <tr><td>2–9</td><td class="n">1</td><td>100 %</td></tr><tr><td>10–20</td><td class="n">2</td><td>65 / 35 %</td></tr>
+        <tr><td>21–30</td><td class="n">3</td><td>50 / 30 / 20 %</td></tr><tr><td>31–45</td><td class="n">4</td><td>45 / 30 / 15 / 10 %</td></tr>
+        <tr><td>46–</td><td class="n">5</td><td>45 / 25 / 15 / 10 / 5 %</td></tr></table>
+      <p class="mut">Summat pyöristetään 5 euroon niin, että lohkon potti jaetaan kokonaan. Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon. Birkun arvo pyöristetään alas täyteen euroon. Jäännös menee silveripossuun.</p>
+    </details>
+  </section>
+  <nav class="tabs" aria-label="Näkymät">
+    <a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
+  </nav>
+  <section id="v-jako"></section>
+  <section id="v-oma" class="hide"></section>
+  <section id="v-birkut" class="hide"></section>
+  <section id="v-pelaajat" class="hide"></section>
+</main>
+<script>
+{
+const SAMPLE = {"id":83870,"name":"SG Mestis 2026","club":"Lahden Golf","course":"Mestari","date":"2026-09-19","par":"453435434444454345","p":[["Miika Mantila",-15,"374436434574474546","363325423464363435"],["Jussi Lehtinen",-9,"462446435354465446","452445424244355346"],["Seppo Leppänen",-6,"463446334544573445","453445333434473445"],["Tero Kyyrö",-7,"554425434644654356","544424433534544356"],["Henri Manninen",-9,"463444435744654456","453443424634544356"],["Petri Kaasalainen",-12,"453535445647574446","443424434537464336"],["Jesse Lehtinen",-4,"453454344645453348","443454343535453348"],["Atte Rantanen",-8,"555545333654554456","545544322544444456"],["Samu Turpeinen",-12,"664446434546555456","654335423436445346"],["Antti Sulkanen",-2,"363345445454364455","353345445354364455"],["Heikki Holopainen",-8,"364535445455555645","354534434345445645"],["Seppo Viljakainen",-11,"764435455554564446","754334444444454336"],["Jukka Härkönen",-13,"864535346565564346","854424335455454235"],["Markus Vatanen",2,"454445346444344345","454445446445344345"],["Tuomas Hyökki",-5,"553536445555544355","543536444445444355"],["Marko Lehtinen",-19,"593447435658564557","482336324447453446"],["Riku Heini",-8,"463555544465564464","453554533355454464"],["Mika Romanoff",-11,"583645454654654455","573544443544544345"],["Jarno Toivonen",-12,"654845435574375356","644734424464265246"],["Timo Brander",-5,"564335436553466447","554335435443366447"],["Tony Ahonen",-9,"475447465546453356","465446454436343256"],["Olli Tiainen",-15,"463527485666665455","452416474556554344"],["Tommi Karjalainen",-6,"554446475544664345","544445474434564345"],["Jarkko Mantila",-8,"483545625655464546","473544614545354546"],["Petri Tikkanen",-11,"454738556565565245","444637545455455135"],["Jarno Uuttu",-11,"674447445744568335","664346434634458225"],["Niko Meritähti",-9,"563547545545556456","553546534435446356"],["Kimmo Vapamaa",-24,"5846464575776a4457","463534345356493346"],["Tero Järvinen",0,"463455435555555345","463455435555555345"],["Joonas Leinonen",-8,"573737456453853347","563736445343743347"],["Esko Salonen",-10,"573647434473375577","563546423363265477"],["Mika Savolainen",-12,"454447595644545459","444336584534435349"],["Joonas Hedlund",-17,"6b4445545556557476","5a3334534445446365"],["Paavo Mustonen",-20,"464546555776795448","343435444565684337"],["Jari-Pekka Vatanen",-4,"564555444445455458","554555443335455458"],["Heikki Jäämaa",-9,"754534557645565465","744533546535455365"],["Antti Rautiainen",-12,"573637545558674446","563526534448564336"],["Petri Enqvist",-12,"563536545564596656","553425534454486546"],["Timo Nordström",-19,"47544666464556a34d","36433555343445923c"],["Juha Hölttä",-19,"4a4547546656775467","393436435445664356"],["Esko Räntilä",-10,"573535457754585466","563434446644475366"],["JP Utriainen",-10,"563547556656765365","553446545546655265"],["Ari Simola",-14,"65354a536766555369","642439525656445258"],["Pasi Tiitinen",-17,"6747474476644654a7","563636436553354396"],["matti hongisto",-9,"555449555556474548","545448544446364448"],["Heikki Vuorinen",-24,"484447756666796867","363335644445585756"],["Toni Tulonen",-10,"464835556765574566","454734545655464466"],["Tero Helminen",-8,"553546475544794685","543545464434684685"],["Mauno Isola",-9,"583657446655676566","573656435545566466"],["Kai Räikkönen",-19,"4a467b545658675458","39356a434447564347"],["Timo Vainikka",-19,"594566457678586569","483455346467475458"],["Anssi Auvinen",-9,"584746656565476567","574745645455366467"],["Sakari Linko",-9,"584646595655597557","574645584545487457"]]};
+const API = 'https://tournament-api.golfgamebook.com/api/1/site/tournament/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => v.toLocaleString('fi-FI', { maximumFractionDigits: 0 }) + ' €';
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const CATS = [['out', 'Etuysi'], ['in', 'Takaysi'], ['tot', '18 reikää']];
+
+let T = null, R = null, me = store.get('sg-me') || '', sortKey = 'tot';
+
+// Data: kompakti esimerkki tai Golf GameBookin rajapinnan vastaus
+function fromSample(s) {
+  const hx = str => str.split('').map(c => parseInt(c, 16));
+  return { id: s.id, name: s.name, place: s.club + ' / ' + s.course, date: s.date, par: s.par.split('').map(Number),
+    players: s.p.map(([name, hcp, g, n]) => ({ name, hcp, g: hx(g), nt: hx(n), done: true })) };
+}
+function fromApi(j) {
+  const d = j && j.data ? j.data : j;
+  if (!d || !d.rounds || !d.rounds.length || !d.primary) throw new Error('Tiedosta ei löytynyt kilpailun tuloksia');
+  const r0 = d.rounds[0], num = x => (x === '' || x == null ? null : Number(x));
+  const players = [];
+  for (const p of d.primary.players || []) {
+    const r = p.rounds && p.rounds[0]; if (!r) continue;
+    const g = r.strokes.map(num), nt = r.score.map(num);
+    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
+  }
+  return { id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
+    date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
+}
+
+function shares(n) { return n <= 9 ? [100] : n <= 20 ? [65, 35] : n <= 30 ? [50, 30, 20] : n <= 45 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
+function prizeList(pot, pct) {
+  const raw = pct.map(p => pot * p / 100), out = raw.map(r => Math.floor(r / 5) * 5);
+  let left = pot - out.reduce((a, b) => a + b, 0);
+  const ord = raw.map((r, i) => [r - out[i], i]).filter(x => x[1] < pct.length - 1 || pct.length === 1).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let k = 0; left >= 5 && ord.length; k++) { out[ord[k % ord.length][1]] += 5; left -= 5; }
+  return out;
+}
+const sum = (a, i, j) => a.slice(i, j).reduce((s, x) => s + x, 0);
+
+function compute() {
+  const fee = Math.max(0, Number($('fee').value) || 0), eg = Number($('eagle').value);
+  const par = T.par, n = T.players.length, pot = n * fee, lohko = pot / 4;
+  const prizes = prizeList(lohko, shares(n));
+  const ps = T.players.map(p => {
+    const b = []; let birdies = 0;
+    p.g.forEach((x, i) => { if (x == null) return; const d = par[i] - x; if (d === 1) { birdies++; b.push(i + 1); } else if (d >= 2 && eg) { birdies += eg; b.push(i + 1); } });
+    return { ...p, out: sum(p.nt, 0, 9), in: sum(p.nt, 9, 18), tot: sum(p.nt, 0, 18), gross: sum(p.g, 0, 18), birdies, bh: b, won: {}, pos: {}, money: 0 };
+  });
+  const ranked = ps.filter(p => p.done), cats = {};
+  for (const [k] of CATS) {
+    const list = ranked.slice().sort((a, b) => a[k] - b[k]); const rows = [];
+    for (let i = 0; i < list.length;) {
+      let j = i; while (j < list.length && list[j][k] === list[i][k]) j++;
+      let s = 0; for (let q = i; q < j; q++) s += prizes[q] || 0;
+      const each = Math.floor(s / (j - i));
+      for (let q = i; q < j; q++) { const p = list[q]; p.pos[k] = i + 1; p.won[k] = each; p.money += each; if (each) rows.push({ p, pos: i + 1, first: q === i, amt: each }); }
+      i = j;
+    }
+    const last = rows.length ? rows[rows.length - 1].p[k] : null;
+    cats[k] = { rows, paid: rows.reduce((a, r) => a + r.amt, 0), last };
+  }
+  const nb = ranked.reduce((a, p) => a + p.birdies, 0), per = nb ? Math.floor(lohko / nb) : 0;
+  ranked.forEach(p => { p.won.b = p.birdies * per; p.money += p.won.b; });
+  const holes = par.map((_, i) => ranked.filter(p => p.bh.includes(i + 1)).length);
+  const paid = CATS.reduce((a, [k]) => a + cats[k].paid, 0) + nb * per;
+  return { fee, n, pot, lohko, prizes, ps, ranked, cats, nb, per, holes, paid, piggy: pot - paid };
+}
+
+function renderAll() {
+  R = compute();
+  $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
+  $('potbig').textContent = eur(R.pot);
+  $('potl').textContent = R.n + ' osallistujaa × ' + R.fee + ' € · lohkoon ' + eur(R.lohko);
+  renderJako(); renderOma(); renderBirkut(); renderPelaajat();
+}
+
+function renderJako() {
+  let h = '<div class="grid">';
+  for (const [k, t] of CATS) {
+    const c = R.cats[k];
+    h += `<div class="card"><h3>${t}<small>${eur(R.lohko)}</small></h3><table><tr><th class="pos">Sija</th><th>Pelaaja</th><th class="n">Netto</th><th class="n">€</th></tr>` +
+      c.rows.map(r => `<tr><td class="pos">${r.first ? r.pos + '.' : ''}</td><td>${esc(r.p.name)}</td><td class="n">${r.p[k]}</td><td class="n money">${eur(r.amt)}</td></tr>`).join('') +
+      `<tr class="sum"><td></td><td>Jaettu</td><td></td><td class="n">${eur(c.paid)}</td></tr></table></div>`;
+  }
+  h += `<div class="card"><h3>Birkut<small>${eur(R.lohko)}</small></h3><div class="kpis"><div class="kpi"><b>${R.nb}</b><span>birkkua</span></div><div class="kpi"><b>${eur(R.per)}</b><span>per birkku</span></div></div>
+    <p class="mut">${R.nb} × ${R.per} € = ${eur(R.nb * R.per)} jaetaan. Pelaajakohtaiset birkut näet Birkut-välilehdeltä.</p></div></div>`;
+  h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
+    <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + p + ' €').join(', ')}</p>
+    <button type="button" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
+  $('v-jako').innerHTML = h;
+  $('copy').onclick = () => {
+    const L = [T.name + ' – pottijako', 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
+    for (const [k, t] of CATS) { L.push(t); R.cats[k].rows.forEach(r => L.push((r.first ? r.pos + '. ' : '    ') + r.p.name + ' ' + r.p[k] + ' – ' + eur(r.amt))); L.push(''); }
+    L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
+    L.push('', 'Silveripossuun ' + eur(R.piggy));
+    if (location.protocol.startsWith('http') && T.id) L.push('', shareUrl());
+    copyText(L.join('\n'));
+  };
+  $('copylink').onclick = () => copyText(shareUrl());
+  $('copylink').classList.toggle('hide', !(location.protocol.startsWith('http') && T.id && !/claude\.ai|claudeusercontent/.test(location.host)));
+}
+
+function shareUrl() { return location.origin + location.pathname + (T && T.id ? '?k=' + T.id : ''); }
+function copyText(t) { navigator.clipboard.writeText(t).then(() => { $('copyok').textContent = 'Kopioitu'; }, () => { $('copyok').textContent = 'Kopiointi ei onnistunut tässä näkymässä'; }); }
+
+function renderOma() {
+  const names = R.ps.map(p => p.name).sort((a, b) => a.localeCompare(b, 'fi'));
+  if (!names.includes(me)) me = R.ps.slice().sort((a, b) => b.money - a.money)[0]?.name || '';
+  const p = R.ps.find(x => x.name === me);
+  let h = `<div class="card"><label class="mut" for="mesel">Pelaaja</label><select id="mesel">${names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  if (!p) { $('v-oma').innerHTML = h + '</div>'; return; }
+  h += `<div class="kpis"><div class="kpi"><b class="money">${eur(p.money)}</b><span>potista yhteensä</span></div><div class="kpi"><b>${p.done ? p.tot : '–'}</b><span>netto 18 r</span></div><div class="kpi"><b>${p.done ? p.gross : '–'}</b><span>brutto</span></div><div class="kpi"><b>${p.birdies}</b><span>birkkua</span></div><div class="kpi"><b>${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</b><span>pelitasoitus</span></div></div>`;
+  if (!p.done) h += '<p class="err">Kierros on kesken, joten pelaajaa ei sijoiteta.</p>';
+  else {
+    h += '<table><tr><th>Lohko</th><th class="n">Netto</th><th class="n">Sija</th><th class="n">€</th><th>Palkintoraja</th></tr>';
+    for (const [k, t] of CATS) {
+      const c = R.cats[k], gap = c.last == null ? '' : p.won[k] ? 'Palkinnoilla' : (p[k] - c.last) + ' lyönti' + (p[k] - c.last === 1 ? '' : 'ä') + ' rajaan (' + c.last + ')';
+      h += `<tr><td>${t}</td><td class="n">${p[k]}</td><td class="n">${p.pos[k]}.</td><td class="n money">${eur(p.won[k] || 0)}</td><td class="mut">${gap}</td></tr>`;
+    }
+    h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${R.per} € / birkku</td></tr></table>`;
+  }
+  h += '</div><div class="card"><h3>Tuloskortti<small>ympyrä = birkku, neliö = bogi tai huonompi</small></h3><div class="sc"><table>';
+  const cell = (x, i) => { if (x == null) return '<td>·</td>'; const d = T.par[i] - x; return `<td>${d >= 2 ? `<span class="bd eg">${x}</span>` : d === 1 ? `<span class="bd">${x}</span>` : d <= -1 ? `<span class="bo">${x}</span>` : x}</td>`; };
+  const row = (lab, f, a, b, c) => `<tr><th>${lab}</th>${T.par.slice(0, 9).map((_, i) => f(i)).join('')}<th>${a}</th>${T.par.slice(9).map((_, i) => f(i + 9)).join('')}<th>${b}</th><th>${c}</th></tr>`;
+  h += row('Reikä', i => `<th>${i + 1}</th>`, 'Etu', 'Taka', 'Yht');
+  h += row('Par', i => `<td class="mut">${T.par[i]}</td>`, sum(T.par, 0, 9), sum(T.par, 9, 18), sum(T.par, 0, 18));
+  h += row('Lyönnit', i => cell(p.g[i], i), sum(p.g, 0, 9), sum(p.g, 9, 18), sum(p.g, 0, 18));
+  h += row('Netto', i => `<td>${p.nt[i] ?? '·'}</td>`, p.out, p.in, p.tot);
+  h += '</table></div></div>';
+  $('v-oma').innerHTML = h;
+  $('mesel').onchange = e => { me = e.target.value; store.set('sg-me', me); renderOma(); };
+}
+
+function renderBirkut() {
+  const mx = Math.max(1, ...R.holes);
+  let h = `<div class="card"><h3>Birkut rei'ittäin<small>${R.nb} kpl á ${eur(R.per)}</small></h3><div class="bars">` +
+    R.holes.map((c, i) => `<div class="bar"><span>${i + 1} <span class="mut">p${T.par[i]}</span></span><i style="width:${c / mx * 100}%;${c ? '' : 'background:var(--line);width:4px'}"></i><span class="n">${c}</span></div>`).join('') + '</div></div>';
+  const list = R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies || a.name.localeCompare(b.name, 'fi'));
+  h += `<div class="card"><h3>Birkuttajat<small>${list.length} pelaajaa</small></h3><table><tr><th>Pelaaja</th><th>Reiät</th><th class="n">Kpl</th><th class="n">€</th></tr>` +
+    list.map(p => `<tr><td>${esc(p.name)}</td><td class="mut">${p.bh.join(', ')}</td><td class="n">${p.birdies}</td><td class="n money">${eur(p.won.b)}</td></tr>`).join('') +
+    `<tr class="sum"><td>Yhteensä</td><td></td><td class="n">${R.nb}</td><td class="n">${eur(R.nb * R.per)}</td></tr></table></div>`;
+  $('v-birkut').innerHTML = h;
+}
+
+function renderPelaajat() {
+  const cols = [['name', 'Pelaaja'], ['hcp', 'PHCP'], ['out', 'Etu'], ['in', 'Taka'], ['tot', '18 r'], ['gross', 'Brutto'], ['birdies', 'Birkut'], ['money', '€']];
+  const desc = sortKey === 'birdies' || sortKey === 'money';
+  const list = R.ps.slice().sort((a, b) => (b.done - a.done) || (sortKey === 'name' ? a.name.localeCompare(b.name, 'fi') : desc ? b[sortKey] - a[sortKey] : sortKey === 'hcp' ? b.hcp - a.hcp : a[sortKey] - b[sortKey]) || a.tot - b.tot);
+  let h = `<div class="card"><input id="q" placeholder="Hae pelaajaa" aria-label="Hae pelaajaa"><p class="mut">Napauta sarakkeen otsikkoa järjestääksesi, nimeä nähdäksesi pelaajan potin.</p><div class="sc"><table style="min-width:560px"><tr>` +
+    cols.map(([k, t]) => `<th class="${k === 'name' ? '' : 'n'}"><a href="#pelaajat" data-s="${k}" style="color:inherit;${k === sortKey ? 'text-decoration:underline' : 'text-decoration:none'}">${t}</a></th>`).join('') + '</tr>' +
+    list.map(p => `<tr data-n="${esc(p.name.toLowerCase())}"><td><a href="#oma" data-p="${esc(p.name)}" style="color:var(--ink)">${esc(p.name)}</a></td><td class="n">${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</td>` +
+      (p.done ? `<td class="n">${p.out}</td><td class="n">${p.in}</td><td class="n">${p.tot}</td><td class="n">${p.gross}</td>` : '<td class="n mut" colspan="4">kesken</td>') +
+      `<td class="n">${p.birdies}</td><td class="n money">${p.money ? eur(p.money) : ''}</td></tr>`).join('') + '</table></div></div>';
+  $('v-pelaajat').innerHTML = h;
+  $('q').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#v-pelaajat tr[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(q) ? '' : 'none'; }); };
+  document.querySelectorAll('#v-pelaajat [data-s]').forEach(a => a.onclick = e => { e.preventDefault(); sortKey = a.dataset.s; renderPelaajat(); });
+  document.querySelectorAll('#v-pelaajat [data-p]').forEach(a => a.onclick = () => { me = a.dataset.p; store.set('sg-me', me); renderOma(); });
+}
+
+function show() {
+  const t = ['jako', 'oma', 'birkut', 'pelaajat'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  ['jako', 'oma', 'birkut', 'pelaajat'].forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+}
+
+function use(data, note) {
+  T = data; renderAll(); show();
+  $('msg').innerHTML = note; $('paste').classList.add('hide');
+  if (T.id) $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + T.id;
+}
+
+async function load() {
+  const m = $('url').value.match(/tournament\/(\d+)/) || $('url').value.match(/^\s*(\d+)\s*$/);
+  if (!m) { $('msg').innerHTML = '<span class="err">Osoitteesta ei löytynyt kilpailun numeroa.</span>'; return; }
+  const id = m[1], api = API + id + '/leaderboard';
+  $('msg').textContent = 'Haetaan tuloksia…';
+  try {
+    const res = await fetch(api, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = fromApi(await res.json()); d.id = id;
+    use(d, 'Tulokset haettu Golf GameBookista.');
+    try { if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + '?k=' + id + location.hash); } catch (e) {}
+  } catch (e) {
+    $('msg').textContent = '';
+    $('apiurl').href = api; $('apiurl').textContent = api.replace('https://', '');
+    $('paste').classList.remove('hide');
+  }
+}
+
+$('srcf').onsubmit = e => { e.preventDefault(); load(); };
+$('usejson').onclick = () => {
+  try {
+    const d = fromApi(JSON.parse($('json').value));
+    const m = $('url').value.match(/tournament\/(\d+)/); if (!d.id && m) d.id = m[1];
+    use(d, 'Käytetään liitettyjä tuloksia.');
+    store.set('sg-last', $('json').value.length < 400000 ? $('json').value : '');
+  } catch (e) { $('msg').innerHTML = '<span class="err">Liitetty teksti ei ollut Golf GameBookin tulosdataa: ' + esc(e.message) + '</span>'; }
+};
+$('fee').oninput = () => T && renderAll();
+$('eagle').onchange = () => T && renderAll();
+addEventListener('hashchange', show);
+
+let qk = null;
+try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}
+let start = null;
+try { const last = store.get('sg-last'); if (last) start = fromApi(JSON.parse(last)); } catch (e) {}
+if (qk && /^\d+$/.test(qk)) { use(fromSample(SAMPLE), ''); $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + qk; load(); }
+else if (start) use(start, 'Viimeksi käytetyt tulokset.');
+else use(fromSample(SAMPLE), 'Esimerkkinä SG Mestis 2026. Liitä oman kilpailusi osoite yllä olevaan kenttään.');
+}
+</script>
+</body>
+</html>
