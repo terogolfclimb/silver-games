@@ -18,7 +18,7 @@ Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`. Kisat-välilehdel
 | 30–39 | 4 | 45 / 30 / 15 / 10 % |
 | 40– | 5 | 45 / 25 / 15 / 10 / 5 % |
 
-- Summat pyöristetään 5 euroon niin, että lohkon potti jaetaan kokonaan: ensin alas viiteen, jäljelle jäävät vitoset sijoille, joilta pyöristys vei eniten (viimeinen sija viimeisenä). Esim. 48 osallistujaa → 110 / 60 / 35 / 25 / 10 €.
+- Summat lasketaan 1 coinsin tarkkuudella, desimaalit aina alaspäin (2,9 → 2). Esim. 53 osallistujaa, lohko 265 → 119 / 66 / 39 / 26 / 13; jäännös silveripossuun.
 - Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan alas täyteen euroon.
 - Birkku = reiän lyöntitulos yksi alle parin (brutto). Birkun arvo = birkkupotti / birkkujen määrä alas täyteen euroon. Eagle kahtena birkkuna (vaihdettavissa).
 - Jäännös menee silveripossuun.

@@ -142,7 +142,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
       <tr><td>30–39</td><td class="n">4</td><td>1.&nbsp;45&nbsp;%, 2.&nbsp;30&nbsp;%, 3.&nbsp;15&nbsp;%, 4.&nbsp;10&nbsp;%</td></tr>
       <tr><td>40–</td><td class="n">5</td><td>1.&nbsp;45&nbsp;%, 2.&nbsp;25&nbsp;%, 3.&nbsp;15&nbsp;%, 4.&nbsp;10&nbsp;%, 5.&nbsp;5&nbsp;%</td></tr></table>
     <ul class="mut" style="padding-left:20px;margin:12px 0 0">
-      <li>Prosenttiosuudet ovat noin-arvoja: summat pyöristetään niin, että ne ovat jaollisia viidellä ja lohkon potti jaetaan kokonaan.</li>
+      <li>Summat lasketaan 1 coinsin tarkkuudella ja desimaalit pyöristetään aina alaspäin (esim. 2,9 → 2).</li>
       <li>Tasatuloksissa jaettujen sijojen palkinnot lasketaan yhteen ja jaetaan tasan, alas kokonaislukuun.</li>
       <li>Birkku = reiän lyöntitulos yksi alle parin. Birkun arvo = birkkupotti / birkkujen määrä, pyöristetään aina alaspäin.</li>
       <li>Etuysi, takaysi ja 18 reikää lasketaan Golf GameBookin nettotuloksista sellaisenaan.</li>
@@ -242,12 +242,9 @@ function silverCooke(t, info) {
 }
 
 function shares(n) { return n <= 9 ? [100] : n <= 19 ? [65, 35] : n <= 29 ? [50, 30, 20] : n <= 39 ? [45, 30, 15, 10] : [45, 25, 15, 10, 5]; }
+// Palkinnot 1 coinsin tarkkuudella, desimaalit aina alaspäin (2,9 → 2); jäännös silveripossuun.
 function prizeList(pot, pct) {
-  const raw = pct.map(p => pot * p / 100), out = raw.map(r => Math.floor(r / 5) * 5);
-  let left = pot - out.reduce((a, b) => a + b, 0);
-  const ord = raw.map((r, i) => [r - out[i], i]).filter(x => x[1] < pct.length - 1 || pct.length === 1).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  for (let k = 0; left >= 5 && ord.length; k++) { out[ord[k % ord.length][1]] += 5; left -= 5; }
-  return out;
+  return pct.map(p => Math.floor(pot * p / 100 + 1e-9));
 }
 const sum = (a, i, j) => a.slice(i, j).reduce((s, x) => s + x, 0);
 
