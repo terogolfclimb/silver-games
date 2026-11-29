@@ -36,7 +36,12 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .hero h1{font-size:clamp(30px,5vw,48px);text-wrap:balance;margin-bottom:14px}
 .hero .sub{opacity:.85;margin:8px 0 14px}
 .pot{font-family:Archivo;font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1;white-space:nowrap}
-.potl{font-size:14px;opacity:.85;margin-bottom:12px}
+.potl{font-size:15px;opacity:.9;margin-bottom:18px}
+.kisahead{background:var(--gdeep);color:#f4f8ef;border-radius:12px;padding:16px;margin:14px 0}
+.kisahead h2{font-size:24px;margin:0 0 2px}
+.kisahead .sub{opacity:.85;font-size:14px}
+.kisahead .kp{font:800 clamp(30px,6vw,40px)/1.1 Archivo,sans-serif;color:var(--gold);margin-top:10px;white-space:nowrap}
+.kisahead .kl{font-size:14px;opacity:.9}
 .season{display:inline-block;margin-bottom:18px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px}
 .season b{color:var(--gold);font-family:Archivo;font-size:17px}
 .heroimg{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
@@ -116,9 +121,9 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
     <a id="back" class="back hide" href="#kisat">← Kilpailulista</a>
     <h1>SilverGameBook</h1>
     <div class="sub hide" id="tname">–</div>
-    <div class="pot" id="potbig">0 coins</div>
-    <div class="potl" id="potl">potti</div>
-    <div class="season" id="seasonpot">Kauden potti lasketaan…</div>
+    <div class="pot" id="potbig">…</div>
+    <div class="potl" id="potl">Kauden potti lasketaan…</div>
+    <div class="hide" id="seasonpot"></div>
   </div>
   <img class="heroimg" src="img/hero-800.webp" srcset="img/hero-800.webp 800w, img/hero-1536.webp 1536w" sizes="(max-width: 700px) 100vw, 55vw" width="1536" height="1024" alt="Silver Game -porukka nauraa syksyisellä golfkentällä viheriön lipun lähellä">
 </header>
@@ -149,6 +154,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
   <nav class="tabs" aria-label="Näkymät">
     <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
   </nav>
+  <section id="kisahead" class="kisahead hide"></section>
   <section id="v-kisat" class="hide"></section>
   <section id="v-jako"></section>
   <section id="v-oma" class="hide"></section>
@@ -277,8 +283,8 @@ function compute(t = T) {
 function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
-  $('potbig').textContent = coins(R.pot);
-  $('potl').textContent = R.n + ' osallistujaa × ' + coins(R.fee) + ' · lohkoon ' + coins(R.lohko);
+  $('kisahead').innerHTML = `<h2>${esc(T.name)}</h2><div class="sub">${T.date ? fdate(T.date) + ' · ' : ''}${esc(T.place)}</div>
+    <div class="kp">${coins(R.pot)}</div><div class="kl">Kisan potti · ${R.n} osallistujaa × ${coins(R.fee)} · lohkoon ${coins(R.lohko)}</div>`;
   renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat();
 }
 
@@ -372,6 +378,7 @@ function show() {
   const t = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   VIEWS.forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+  $('kisahead').classList.toggle('hide', t === 'kisat' || !T);
   $('srccard').classList.toggle('hide', t !== 'kisat' && $('paste').classList.contains('hide'));
   const inKisa = t !== 'kisat';
   $('back').classList.toggle('hide', !inKisa);
@@ -488,7 +495,8 @@ function calcSeason() {
   return run;
 }
 function seasonHero() {
-  $('seasonpot').innerHTML = season ? `Kauden ${kausi.year} potti <b>${coins(season.pot)}</b> · ${season.kisat.length} ${season.kisat.length === 1 ? 'kisa' : 'kisaa'}` : `Kauden ${kausi.year} potti lasketaan…`;
+  $('potbig').textContent = season ? coins(season.pot) : '…';
+  $('potl').textContent = season ? `Kauden ${kausi.year} potti · ${season.kisat.length} ${season.kisat.length === 1 ? 'kisa' : 'kisaa'}` : `Kauden ${kausi.year} potti lasketaan…`;
 }
 async function doSeason() {
   const msg = t => { if ($('seasonmsg')) $('seasonmsg').textContent = t; };
@@ -507,7 +515,7 @@ async function doSeason() {
     renderKisat(); seasonHero();
   } catch (e) {
     if (kk !== kausi) return;
-    $('seasonpot').textContent = 'Kauden pottia ei saatu laskettua';
+    $('potbig').textContent = '–'; $('potl').textContent = 'Kauden pottia ei saatu laskettua';
     if ($('seasonmsg')) $('seasonmsg').innerHTML = '<span class="err">Kauden laskenta epäonnistui: ' + esc(e.message) + '</span>';
     if ($('seasonbtn')) $('seasonbtn').disabled = false;
   }
@@ -528,7 +536,7 @@ async function load() {
   try {
     const d = await getKisa(id, true);
     remember(d);
-    use(d, 'Tulokset haettu Golf GameBookista.');
+    use(d, '');
     try { if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + '?k=' + id + location.hash); } catch (e) {}
   } catch (e) {
     $('msg').textContent = '';
