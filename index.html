@@ -151,6 +151,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
       <li>Birkku = reiän lyöntitulos yksi alle parin. Birkun arvo = birkkupotti / birkkujen määrä, pyöristetään aina alaspäin.</li>
       <li>Etuysi, takaysi ja 18 reikää lasketaan Golf GameBookin nettotuloksista sellaisenaan.</li>
       <li>Poikkeus Cooke: pelitasoitus lasketaan kisapäivän tasoituksesta Yellow-tiiltä, ja tasoituslyönnit jaetaan Silvereiden omilla reikien HCP-numeroilla (parilliset etuysillä, parittomat takaysillä; esim. 7 lyöntiä: 3 etuysille, 4 takaysille).</li>
+      <li>Viiva (–) reiän tuloksena = keskeytys (DNF): pelaaja ei saa potista mitään, ei myöskään birkuista. Pelimaksu lasketaan silti pottiin.</li>
       <li>Jäännös menee silveripossuun.</li>
     </ul>
   </details>
@@ -221,7 +222,7 @@ function fromApi(j) {
     const r = p.rounds && p.rounds[0]; if (!r) continue;
     const g = r.strokes.map(num), nt = r.score.map(num);
     const complete = g.every(x => x != null) && nt.every(x => x != null);
-    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: complete, fin: r.thru === 'F' || complete });
+    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: complete, fin: r.thru === 'F' || complete, dnf: r.strokes.some(x => x === '-') });
   }
   return { cooke: /cooke/i.test(r0.courseName || ''), id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
     date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
@@ -264,7 +265,7 @@ function compute(t = T) {
     const b = []; let birdies = 0;
     p.g.forEach((x, i) => { if (x == null) return; const d = par[i] - x; if (d === 1) { birdies++; b.push(i + 1); } else if (d >= 2 && eg) { birdies += eg; b.push(i + 1); } });
     const full = (i, j) => p.g.slice(i, j).every(x => x != null) && p.nt.slice(i, j).every(x => x != null);
-    return { ...p, out: sum(p.nt, 0, 9), in: sum(p.nt, 9, 18), tot: sum(p.nt, 0, 18), gross: sum(p.g, 0, 18), ok: { out: full(0, 9) && !(p.fin && !p.done), in: full(9, 18) && !(p.fin && !p.done), tot: full(0, 18) }, nr: !!(p.fin && !p.done),
+    return { ...p, out: sum(p.nt, 0, 9), in: sum(p.nt, 9, 18), tot: sum(p.nt, 0, 18), gross: sum(p.g, 0, 18), ok: { out: full(0, 9) && !p.dnf && !(p.fin && !p.done), in: full(9, 18) && !p.dnf && !(p.fin && !p.done), tot: full(0, 18) && !p.dnf }, nr: !!(p.dnf || (p.fin && !p.done)),
       played: p.g.filter(x => x != null).length, birdies, bh: b, won: {}, pos: {}, money: 0 };
   });
   // Kesken olevassa kisassa lohkoon sijoitetaan ne, joilla lohkon reiät on pelattu (etuysi 9 reiän jälkeen).
@@ -364,7 +365,8 @@ function renderOma() {
   let h = `<div class="card"><label class="mut" for="mesel">Pelaaja</label><select id="mesel">${names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   if (!p) { $('v-oma').innerHTML = h + '</div>'; return; }
   h += `<div class="kpis"><div class="kpi"><b class="money">${eur(p.money)}</b><span>potista yhteensä</span></div><div class="kpi"><b>${p.done ? p.tot : '–'}</b><span>netto 18 r</span></div><div class="kpi"><b>${p.done ? p.gross : '–'}</b><span>brutto</span></div><div class="kpi"><b>${p.birdies}</b><span>birkkua</span></div><div class="kpi"><b>${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</b><span>pelitasoitus</span></div></div>`;
-  if (!p.done) h += p.fin ? `<p class="mut">Kaikille reiille ei ole tulosta (viiva Golf GameBookissa), joten 18 reiän tulosta ei ole. Pelaaja ei ole mukana jaossa.</p>` : `<p class="mut">Kierros kesken (${p.played}/18 reikää). Lohkoon sijoitetaan, kun sen reiät on pelattu.</p>`;
+  if (p.dnf) h += `<p class="err">DNF – kierros keskeytetty (viiva Golf GameBookissa). Ei mukana potissa eikä birkuissa.</p>`;
+  else if (!p.done) h += p.fin ? `<p class="mut">Kaikille reiille ei ole tulosta, joten pelaaja ei ole mukana jaossa.</p>` : `<p class="mut">Kierros kesken (${p.played}/18 reikää). Lohkoon sijoitetaan, kun sen reiät on pelattu.</p>`;
   {
     h += '<table><tr><th>Lohko</th><th class="n">Netto</th><th class="n">Sija</th><th class="n">Jako</th><th>Palkintoraja</th></tr>';
     for (const [k, t] of CATS) {
@@ -405,7 +407,7 @@ function renderPelaajat() {
   let h = `<div class="card"><input id="q" placeholder="Hae pelaajaa" aria-label="Hae pelaajaa"><p class="mut">Napauta sarakkeen otsikkoa järjestääksesi, nimeä nähdäksesi pelaajan potin.</p><div class="sc"><table style="min-width:560px"><tr>` +
     cols.map(([k, t]) => `<th class="${k === 'name' ? '' : 'n'}"><a href="#pelaajat" data-s="${k}" style="color:inherit;${k === sortKey ? 'text-decoration:underline' : 'text-decoration:none'}">${t}</a></th>`).join('') + '</tr>' +
     list.map(p => `<tr data-n="${esc(p.name.toLowerCase())}"><td><a href="#oma" data-p="${esc(p.name)}" style="color:var(--ink)">${esc(p.name)}</a></td><td class="n">${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</td>` +
-      `<td class="n${p.ok.out ? '' : ' mut'}">${p.ok.out ? p.out : '–'}</td><td class="n${p.ok.in ? '' : ' mut'}">${p.ok.in ? p.in : '–'}</td>` + (p.done ? `<td class="n">${p.tot}</td><td class="n">${p.gross}</td>` : `<td class="n mut" colspan="2">${p.fin ? 'ei tulosta' : p.played ? p.played + '/18' : 'ei aloittanut'}</td>`) +
+      `<td class="n${p.ok.out ? '' : ' mut'}">${p.ok.out ? p.out : '–'}</td><td class="n${p.ok.in ? '' : ' mut'}">${p.ok.in ? p.in : '–'}</td>` + (p.done ? `<td class="n">${p.tot}</td><td class="n">${p.gross}</td>` : `<td class="n mut" colspan="2">${p.dnf ? 'DNF' : p.fin ? 'ei tulosta' : p.played ? p.played + '/18' : 'ei aloittanut'}</td>`) +
       `<td class="n">${p.birdies}</td><td class="n money">${p.money ? eur(p.money) : ''}</td></tr>`).join('') + '</table></div></div>';
   $('v-pelaajat').innerHTML = h;
   $('q').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#v-pelaajat tr[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(q) ? '' : 'none'; }); };
