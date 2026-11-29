@@ -304,12 +304,19 @@ function renderJako() {
   h += `<div class="card"><div class="kpis"><div class="kpi"><b>${eur(R.pot)}</b><span>potti</span></div><div class="kpi"><b>${eur(R.paid)}</b><span>jaetaan</span></div><div class="kpi"><b>${eur(R.piggy)}</b><span>silveripossuun</span></div></div>
     <p class="mut">Sijapalkinnot tällä osallistujamäärällä: ${R.prizes.map((p, i) => (i + 1) + '. ' + eur(p)).join(', ')}</p>${T.hcpNote ? `<p class="mut">${esc(T.hcpNote)}</p>` : ''}
     <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
+  const S = T.unofficial ? settle(R) : null;
+  if (S) h += `<div class="card"><h3>Kuka maksaa kenelle<small>${S.pays.length} maksua</small></h3>
+    <p class="mut" style="margin:0 0 8px">Epävirallinen kisa: pelimaksua ei makseta kassaan, vaan jokaisen tulos = voitot − pelimaksu ${eur(R.fee)}. Miinukselle jääneet maksavat suoraan plussalle jääneille, pyöristysten jäännös silveripossuun.</p>
+    <table>${S.pays.map(x => `<tr><td>${esc(x.from)}</td><td class="mut">→</td><td>${esc(x.to)}</td><td class="n money">${eur(x.amt)}</td></tr>`).join('')}</table>
+    <details style="margin-top:10px"><summary>Tulos pelaajittain</summary><table style="margin-top:6px"><tr><th>Pelaaja</th><th class="n">Voitot</th><th class="n">Tulos</th></tr>
+    ${S.rows.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${eur(r.won)}</td><td class="n${r.net > 0 ? ' money' : ''}">${r.net > 0 ? '+' : ''}${eur(r.net)}</td></tr>`).join('')}</table></details></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
     const L = ['SilverGameBook – ' + T.name + (T.unofficial ? ' (epävirallinen SG)' : ''), 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
     for (const [k, t] of CATS) { L.push(t); R.cats[k].rows.forEach(r => L.push((r.first ? r.pos + '. ' : '    ') + r.p.name + ' ' + r.p[k] + ' – ' + eur(r.amt))); L.push(''); }
     L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
     L.push('', 'Silveripossuun ' + eur(R.piggy));
+    if (S) { L.push('', 'Kuka maksaa kenelle:'); S.pays.forEach(x => L.push(x.from + ' → ' + x.to + ': ' + eur(x.amt))); }
     if (location.protocol.startsWith('http') && T.id) L.push('', shareUrl());
     copyText(L.join('\n'));
   };
@@ -319,6 +326,24 @@ function renderJako() {
   $('copylink').classList.toggle('hide', !(location.protocol.startsWith('http') && T.id && !/claude\.ai|claudeusercontent/.test(location.host)));
 }
 
+// Epävirallisen kisan maksut: tulos = voitot − pelimaksu; vähiten maksuja (suurin velallinen suurimmalle saajalle).
+function settle(R) {
+  const rows = R.ps.map(p => ({ name: p.name, won: p.money, net: p.money - R.fee })).sort((a, b) => b.net - a.net || a.name.localeCompare(b.name, 'fi'));
+  const cred = rows.filter(r => r.net > 0).map(r => ({ name: r.name, left: r.net }));
+  if (R.piggy > 0) cred.push({ name: 'Silveripossu', left: R.piggy });
+  const debt = rows.filter(r => r.net < 0).map(r => ({ name: r.name, left: -r.net }));
+  const pays = [];
+  cred.sort((a, b) => b.left - a.left); debt.sort((a, b) => b.left - a.left);
+  let i = 0, j = 0;
+  while (i < debt.length && j < cred.length) {
+    const a = Math.min(debt[i].left, cred[j].left);
+    if (a > 0) pays.push({ from: debt[i].name, to: cred[j].name, amt: a });
+    debt[i].left -= a; cred[j].left -= a;
+    if (!debt[i].left) i++;
+    if (!cred[j].left) j++;
+  }
+  return { rows, pays };
+}
 function shareUrl() { return location.origin + location.pathname + (!T || !T.id ? '' : T.unofficial ? '?m=' + T.id + (T.sel.size ? '&s=' + encSel(T.sel) : '') : '?k=' + T.id); }
 function copyText(t) { navigator.clipboard.writeText(t).then(() => { $('copyok').textContent = 'Kopioitu'; }, () => { $('copyok').textContent = 'Kopiointi ei onnistunut tässä näkymässä'; }); }
 
