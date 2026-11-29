@@ -42,6 +42,7 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .kisahead .sub{opacity:.85;font-size:14px}
 .kisahead .kp{font:800 clamp(30px,6vw,40px)/1.1 Archivo,sans-serif;color:var(--gold);margin-top:10px;white-space:nowrap}
 .kisahead .kl{font-size:14px;opacity:.9}
+.badge.live{background:#ffd9d2;color:#8a1c0c}
 .badge{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#14221a;font-size:13px;font-weight:700}
 .pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .pick input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
@@ -213,12 +214,14 @@ function fromSample(s) {
 function fromApi(j) {
   const d = j && j.data ? j.data : j;
   if (!d || !d.rounds || !d.rounds.length || !d.primary) throw new Error('Tiedosta ei löytynyt kilpailun tuloksia');
-  const r0 = d.rounds[0], num = x => (x === '' || x == null ? null : Number(x));
+  // '-' = reikä ilman tulosta (viivattu): kierros voi silti olla päättynyt (thru 'F'), mutta reikää ei lasketa.
+  const r0 = d.rounds[0], num = x => (x === '' || x == null || x === '-' || isNaN(Number(x)) ? null : Number(x));
   const players = [];
   for (const p of d.primary.players || []) {
     const r = p.rounds && p.rounds[0]; if (!r) continue;
     const g = r.strokes.map(num), nt = r.score.map(num);
-    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: g.every(x => x != null) && nt.every(x => x != null) });
+    const complete = g.every(x => x != null) && nt.every(x => x != null);
+    players.push({ name: p.name.replace(/\s+/g, ' ').trim(), hcp: r.playingHcp, index: r.hcp, g, nt, done: complete, fin: r.thru === 'F' || complete });
   }
   return { cooke: /cooke/i.test(r0.courseName || ''), id: String(d.id || '').replace(/\D/g, ''), name: d.name, place: r0.clubName + ' / ' + r0.courseName,
     date: (r0.startTime || '').slice(0, 10), par: r0.par.map(Number), players };
@@ -260,11 +263,15 @@ function compute(t = T) {
   const ps = t.players.map(p => {
     const b = []; let birdies = 0;
     p.g.forEach((x, i) => { if (x == null) return; const d = par[i] - x; if (d === 1) { birdies++; b.push(i + 1); } else if (d >= 2 && eg) { birdies += eg; b.push(i + 1); } });
-    return { ...p, out: sum(p.nt, 0, 9), in: sum(p.nt, 9, 18), tot: sum(p.nt, 0, 18), gross: sum(p.g, 0, 18), birdies, bh: b, won: {}, pos: {}, money: 0 };
+    const full = (i, j) => p.g.slice(i, j).every(x => x != null) && p.nt.slice(i, j).every(x => x != null);
+    return { ...p, out: sum(p.nt, 0, 9), in: sum(p.nt, 9, 18), tot: sum(p.nt, 0, 18), gross: sum(p.g, 0, 18), ok: { out: full(0, 9) && !(p.fin && !p.done), in: full(9, 18) && !(p.fin && !p.done), tot: full(0, 18) }, nr: !!(p.fin && !p.done),
+      played: p.g.filter(x => x != null).length, birdies, bh: b, won: {}, pos: {}, money: 0 };
   });
+  // Kesken olevassa kisassa lohkoon sijoitetaan ne, joilla lohkon reiät on pelattu (etuysi 9 reiän jälkeen).
   const ranked = ps.filter(p => p.done), cats = {};
+  const live = ps.some(p => p.fin === false);
   for (const [k] of CATS) {
-    const list = ranked.slice().sort((a, b) => a[k] - b[k]); const rows = [];
+    const list = ps.filter(p => p.ok[k]).sort((a, b) => a[k] - b[k]); const rows = [];
     for (let i = 0; i < list.length;) {
       let j = i; while (j < list.length && list[j][k] === list[i][k]) j++;
       let s = 0; for (let q = i; q < j; q++) s += prizes[q] || 0;
@@ -275,18 +282,21 @@ function compute(t = T) {
     const last = rows.length ? rows[rows.length - 1].p[k] : null;
     cats[k] = { rows, paid: rows.reduce((a, r) => a + r.amt, 0), last };
   }
-  const nb = ranked.reduce((a, p) => a + p.birdies, 0), per = nb ? Math.floor(lohko / nb) : 0;
-  ranked.forEach(p => { p.won.b = p.birdies * per; p.money += p.won.b; });
-  const holes = par.map((_, i) => ranked.filter(p => p.bh.includes(i + 1)).length);
+  // Birkut: kaikki tehdyt birkut (myös kentällä olevien).
+  // Päättynyt kierros, jolta puuttuu reiän tulos (viiva) = ei tulosta: ei sijoitu eikä birkkuja (kuten ennenkin).
+  const bps = ps.filter(p => !p.nr);
+  const nb = bps.reduce((a, p) => a + p.birdies, 0), per = nb ? Math.floor(lohko / nb) : 0;
+  bps.forEach(p => { p.won.b = p.birdies * per; p.money += p.won.b; });
+  const holes = par.map((_, i) => bps.filter(p => p.bh.includes(i + 1)).length);
   const paid = CATS.reduce((a, [k]) => a + cats[k].paid, 0) + nb * per;
-  return { fee, n, pot, lohko, prizes, ps, ranked, cats, nb, per, holes, paid, piggy: pot - paid };
+  return { fee, n, pot, lohko, prizes, ps, ranked, cats, nb, per, holes, paid, piggy: pot - paid, live, doneN: ps.filter(p => p.fin !== false).length, startedN: ps.filter(p => p.played).length };
 }
 
 function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
   $('kisahead').innerHTML = `<h2>${esc(T.name)}</h2><div class="sub">${T.date ? fdate(T.date) + ' · ' : ''}${esc(T.place)}</div>
-    <div class="kp">${coins(R.pot)}</div><div class="kl">Kisan potti · ${R.n} osallistujaa × ${coins(R.fee)} · lohkoon ${coins(R.lohko)}</div>${T.unofficial ? `<div class="badge">Epävirallinen SG – ei mukana kauden potissa · ${T.sel.size}/${T.base.players.length} pelaajaa valittu</div>` : ''}`;
+    <div class="kp">${coins(R.pot)}</div><div class="kl">Kisan potti · ${R.n} osallistujaa × ${coins(R.fee)} · lohkoon ${coins(R.lohko)}</div>${R.live ? `<div class="badge live">● Kisa käynnissä · ${R.doneN}/${R.n} kierrosta valmiina · jako alustava · päivittyy minuutin välein</div><br>` : ''}${T.unofficial ? `<div class="badge">Epävirallinen SG – ei mukana kauden potissa · ${T.sel.size}/${T.base.players.length} pelaajaa valittu</div>` : ''}`;
   renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat(); renderMuut();
 }
 
@@ -314,7 +324,7 @@ function renderJako() {
   $('copy').onclick = () => {
     const L = ['SilverGameBook – ' + T.name + (T.unofficial ? ' (epävirallinen SG)' : ''), 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
     for (const [k, t] of CATS) { L.push(t); R.cats[k].rows.forEach(r => L.push((r.first ? r.pos + '. ' : '    ') + r.p.name + ' ' + r.p[k] + ' – ' + eur(r.amt))); L.push(''); }
-    L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
+    L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ps.filter(p => p.birdies && !p.nr).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
     L.push('', 'Silveripossuun ' + eur(R.piggy));
     if (S) { L.push('', 'Kuka maksaa kenelle:'); S.pays.forEach(x => L.push(x.from + ' → ' + x.to + ': ' + eur(x.amt))); }
     if (location.protocol.startsWith('http') && T.id) L.push('', shareUrl());
@@ -354,11 +364,13 @@ function renderOma() {
   let h = `<div class="card"><label class="mut" for="mesel">Pelaaja</label><select id="mesel">${names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   if (!p) { $('v-oma').innerHTML = h + '</div>'; return; }
   h += `<div class="kpis"><div class="kpi"><b class="money">${eur(p.money)}</b><span>potista yhteensä</span></div><div class="kpi"><b>${p.done ? p.tot : '–'}</b><span>netto 18 r</span></div><div class="kpi"><b>${p.done ? p.gross : '–'}</b><span>brutto</span></div><div class="kpi"><b>${p.birdies}</b><span>birkkua</span></div><div class="kpi"><b>${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</b><span>pelitasoitus</span></div></div>`;
-  if (!p.done) h += '<p class="err">Kierros on kesken, joten pelaajaa ei sijoiteta.</p>';
-  else {
+  if (!p.done) h += p.fin ? `<p class="mut">Kaikille reiille ei ole tulosta (viiva Golf GameBookissa), joten 18 reiän tulosta ei ole. Pelaaja ei ole mukana jaossa.</p>` : `<p class="mut">Kierros kesken (${p.played}/18 reikää). Lohkoon sijoitetaan, kun sen reiät on pelattu.</p>`;
+  {
     h += '<table><tr><th>Lohko</th><th class="n">Netto</th><th class="n">Sija</th><th class="n">Jako</th><th>Palkintoraja</th></tr>';
     for (const [k, t] of CATS) {
-      const c = R.cats[k], gap = c.last == null ? '' : p.won[k] ? 'Palkinnoilla' : (p[k] - c.last) + ' lyönti' + (p[k] - c.last === 1 ? '' : 'ä') + ' rajaan (' + c.last + ')';
+      const c = R.cats[k];
+      if (!p.ok[k]) { h += `<tr><td>${t}</td><td class="n mut">kesken</td><td></td><td></td><td></td></tr>`; continue; }
+      const gap = c.last == null ? '' : p.won[k] ? 'Palkinnoilla' : (p[k] - c.last) + ' lyönti' + (p[k] - c.last === 1 ? '' : 'ä') + ' rajaan (' + c.last + ')';
       h += `<tr><td>${t}</td><td class="n">${p[k]}</td><td class="n">${p.pos[k]}.</td><td class="n money">${eur(p.won[k] || 0)}</td><td class="mut">${gap}</td></tr>`;
     }
     h += `<tr><td>Birkut</td><td class="n">${p.birdies} kpl</td><td></td><td class="n money">${eur(p.won.b || 0)}</td><td class="mut">${eur(R.per)} / birkku</td></tr></table>`;
@@ -379,7 +391,7 @@ function renderBirkut() {
   const mx = Math.max(1, ...R.holes);
   let h = `<div class="card"><h3>Birkut rei'ittäin<small>${R.nb} kpl á ${eur(R.per)}</small></h3><div class="bars">` +
     R.holes.map((c, i) => `<div class="bar"><span>${i + 1} <span class="mut">p${T.par[i]}</span></span><i style="width:${c / mx * 100}%;${c ? '' : 'background:var(--line);width:4px'}"></i><span class="n">${c}</span></div>`).join('') + '</div></div>';
-  const list = R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies || a.name.localeCompare(b.name, 'fi'));
+  const list = R.ps.filter(p => p.birdies && !p.nr).sort((a, b) => b.birdies - a.birdies || a.name.localeCompare(b.name, 'fi'));
   h += `<div class="card"><h3>Birkuttajat<small>${list.length} pelaajaa</small></h3><table><tr><th>Pelaaja</th><th>Reiät</th><th class="n">Kpl</th><th class="n">Jako</th></tr>` +
     list.map(p => `<tr><td>${esc(p.name)}</td><td class="mut">${p.bh.join(', ')}</td><td class="n">${p.birdies}</td><td class="n money">${eur(p.won.b)}</td></tr>`).join('') +
     `<tr class="sum"><td>Yhteensä</td><td></td><td class="n">${R.nb}</td><td class="n">${eur(R.nb * R.per)}</td></tr></table></div>`;
@@ -393,7 +405,7 @@ function renderPelaajat() {
   let h = `<div class="card"><input id="q" placeholder="Hae pelaajaa" aria-label="Hae pelaajaa"><p class="mut">Napauta sarakkeen otsikkoa järjestääksesi, nimeä nähdäksesi pelaajan potin.</p><div class="sc"><table style="min-width:560px"><tr>` +
     cols.map(([k, t]) => `<th class="${k === 'name' ? '' : 'n'}"><a href="#pelaajat" data-s="${k}" style="color:inherit;${k === sortKey ? 'text-decoration:underline' : 'text-decoration:none'}">${t}</a></th>`).join('') + '</tr>' +
     list.map(p => `<tr data-n="${esc(p.name.toLowerCase())}"><td><a href="#oma" data-p="${esc(p.name)}" style="color:var(--ink)">${esc(p.name)}</a></td><td class="n">${p.hcp < 0 ? -p.hcp : '+' + p.hcp}</td>` +
-      (p.done ? `<td class="n">${p.out}</td><td class="n">${p.in}</td><td class="n">${p.tot}</td><td class="n">${p.gross}</td>` : '<td class="n mut" colspan="4">kesken</td>') +
+      `<td class="n${p.ok.out ? '' : ' mut'}">${p.ok.out ? p.out : '–'}</td><td class="n${p.ok.in ? '' : ' mut'}">${p.ok.in ? p.in : '–'}</td>` + (p.done ? `<td class="n">${p.tot}</td><td class="n">${p.gross}</td>` : `<td class="n mut" colspan="2">${p.fin ? 'ei tulosta' : p.played ? p.played + '/18' : 'ei aloittanut'}</td>`) +
       `<td class="n">${p.birdies}</td><td class="n money">${p.money ? eur(p.money) : ''}</td></tr>`).join('') + '</table></div></div>';
   $('v-pelaajat').innerHTML = h;
   $('q').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#v-pelaajat tr[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(q) ? '' : 'none'; }); };
@@ -629,6 +641,17 @@ $('usejson').onclick = () => {
 $('fee').oninput = () => { season = null; seasonHero(); T && renderAll(); calcSeason(); };
 $('eagle').onchange = () => { season = null; seasonHero(); T && renderAll(); calcSeason(); };
 addEventListener('hashchange', show);
+
+// Live: kesken olevan kisan tulokset haetaan uudelleen minuutin välein, kun sovellus on näkyvissä.
+setInterval(async () => {
+  if (!T || !T.id || !R || !R.live || document.hidden) return;
+  try {
+    const d = await getKisa(T.id, true);
+    if (!T || d.id !== T.id) return;
+    const y = scrollY;
+    T = T.unofficial ? withSel(d, T.sel) : d; renderAll(); scrollTo(0, y);
+  } catch (e) {}
+}, 60000);
 
 // Sovelluksena asennus
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
