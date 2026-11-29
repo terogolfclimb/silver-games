@@ -42,6 +42,9 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .kisahead .sub{opacity:.85;font-size:14px}
 .kisahead .kp{font:800 clamp(30px,6vw,40px)/1.1 Archivo,sans-serif;color:var(--gold);margin-top:10px;white-space:nowrap}
 .kisahead .kl{font-size:14px;opacity:.9}
+.badge{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#14221a;font-size:13px;font-weight:700}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
 .season{display:inline-block;margin-bottom:18px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px}
 .season b{color:var(--gold);font-family:Archivo;font-size:17px}
 .heroimg{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
@@ -152,7 +155,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
   </details>
   <div id="install" class="note hide"></div>
   <nav class="tabs" aria-label="Näkymät">
-    <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a>
+    <a href="#kisat" data-t="kisat" id="tabkisat">Kisat</a><a href="#jako" data-t="jako">Jako</a><a href="#oma" data-t="oma">Oma potti</a><a href="#birkut" data-t="birkut">Birkut</a><a href="#pelaajat" data-t="pelaajat">Pelaajat</a><a href="#muut" data-t="muut">Muut kisat</a>
   </nav>
   <section id="kisahead" class="kisahead hide"></section>
   <section id="v-kisat" class="hide"></section>
@@ -161,7 +164,8 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
   <section id="v-birkut" class="hide"></section>
   <section id="v-pelaajat" class="hide"></section>
   <section class="card hide" id="srccard">
-    <h3>Muu kilpailu<small>Golf GameBook -osoite</small></h3>
+    <h3>Epävirallinen SG<small>Golf GameBook -osoite</small></h3>
+    <p class="mut" style="margin:0 0 10px">Silver Game toisen kilpailun yhteydessä: hae kisa, rastita Silver Gameen osallistuneet ja sovellus laskee jaon vain heistä. Epäviralliset kisat eivät ole mukana kauden potissa.</p>
     <form class="src" id="srcf">
       <input id="url" aria-label="Golf GameBook -kilpailusivun osoite" placeholder="https://tournament-site.golfgamebook.com/tournament/…">
       <button type="submit">Hae kisa</button>
@@ -184,6 +188,7 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
       </div>
     </details>
   </section>
+  <section id="v-muut" class="hide"></section>
 </main>
 <script>
 {
@@ -281,11 +286,12 @@ function renderAll() {
   R = compute();
   $('tname').textContent = T.name + ' · ' + T.place + (T.date ? ' · ' + T.date.split('-').reverse().join('.') : '');
   $('kisahead').innerHTML = `<h2>${esc(T.name)}</h2><div class="sub">${T.date ? fdate(T.date) + ' · ' : ''}${esc(T.place)}</div>
-    <div class="kp">${coins(R.pot)}</div><div class="kl">Kisan potti · ${R.n} osallistujaa × ${coins(R.fee)} · lohkoon ${coins(R.lohko)}</div>`;
-  renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat();
+    <div class="kp">${coins(R.pot)}</div><div class="kl">Kisan potti · ${R.n} osallistujaa × ${coins(R.fee)} · lohkoon ${coins(R.lohko)}</div>${T.unofficial ? `<div class="badge">Epävirallinen SG – ei mukana kauden potissa · ${T.sel.size}/${T.base.players.length} pelaajaa valittu</div>` : ''}`;
+  renderJako(); renderOma(); renderBirkut(); renderPelaajat(); renderKisat(); renderMuut();
 }
 
 function renderJako() {
+  if (T.unofficial && !T.players.length) { $('v-jako').innerHTML = '<div class="card"><p style="margin:0">Valitse ensin Silver Gameen osallistuneet pelaajat <a href="#muut">Muut kisat</a> -välilehdeltä.</p></div>'; return; }
   let h = '<div class="grid">';
   for (const [k, t] of CATS) {
     const c = R.cats[k];
@@ -300,7 +306,7 @@ function renderJako() {
     <button type="button" id="refresh">Päivitä tulokset</button> <button type="button" class="sec" id="copy">Kopioi jako viestiksi</button> <button type="button" class="sec" id="copylink">Kopioi kisan linkki</button><span id="copyok" class="copyok"></span></div>`;
   $('v-jako').innerHTML = h;
   $('copy').onclick = () => {
-    const L = ['SilverGameBook – ' + T.name, 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
+    const L = ['SilverGameBook – ' + T.name + (T.unofficial ? ' (epävirallinen SG)' : ''), 'Potti ' + eur(R.pot) + ' (' + R.n + ' osallistujaa)', ''];
     for (const [k, t] of CATS) { L.push(t); R.cats[k].rows.forEach(r => L.push((r.first ? r.pos + '. ' : '    ') + r.p.name + ' ' + r.p[k] + ' – ' + eur(r.amt))); L.push(''); }
     L.push('Birkut ' + R.nb + ' kpl á ' + eur(R.per)); R.ranked.filter(p => p.birdies).sort((a, b) => b.birdies - a.birdies).forEach(p => L.push(p.name + ' ' + p.birdies + ' – ' + eur(p.won.b)));
     L.push('', 'Silveripossuun ' + eur(R.piggy));
@@ -313,7 +319,7 @@ function renderJako() {
   $('copylink').classList.toggle('hide', !(location.protocol.startsWith('http') && T.id && !/claude\.ai|claudeusercontent/.test(location.host)));
 }
 
-function shareUrl() { return location.origin + location.pathname + (T && T.id ? '?k=' + T.id : ''); }
+function shareUrl() { return location.origin + location.pathname + (!T || !T.id ? '' : T.unofficial ? '?m=' + T.id + (T.sel.size ? '&s=' + encSel(T.sel) : '') : '?k=' + T.id); }
 function copyText(t) { navigator.clipboard.writeText(t).then(() => { $('copyok').textContent = 'Kopioitu'; }, () => { $('copyok').textContent = 'Kopiointi ei onnistunut tässä näkymässä'; }); }
 
 function renderOma() {
@@ -370,13 +376,13 @@ function renderPelaajat() {
   document.querySelectorAll('#v-pelaajat [data-p]').forEach(a => a.onclick = () => { me = a.dataset.p; store.set('sg-me', me); renderOma(); });
 }
 
-const VIEWS = ['kisat', 'jako', 'oma', 'birkut', 'pelaajat'];
+const VIEWS = ['kisat', 'jako', 'oma', 'birkut', 'pelaajat', 'muut'];
 function show() {
   const t = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   VIEWS.forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
-  $('kisahead').classList.toggle('hide', t === 'kisat' || !T);
-  $('srccard').classList.toggle('hide', t !== 'kisat' && $('paste').classList.contains('hide'));
+  $('kisahead').classList.toggle('hide', t === 'kisat' || t === 'muut' || !T);
+  $('srccard').classList.toggle('hide', t !== 'muut' && $('paste').classList.contains('hide'));
   const inKisa = t !== 'kisat';
   $('back').classList.toggle('hide', !inKisa);
   $('tabkisat').textContent = inKisa ? '← Kisat' : 'Kisat';
@@ -429,9 +435,21 @@ function setKausi(year) {
 const MEM = {};
 let season = null;
 function ownList() { try { return JSON.parse(store.get('sg-own') || '[]'); } catch (e) { return []; } }
-function allKisat() {
-  const own = ownList().filter(o => !KISAT.some(k => k.id === o.id) && (o.date || '').startsWith(kausi.year));
-  return [...KISAT, ...own].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+function allKisat() { return KISAT.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')); }
+const isOfficial = id => KAUDET.some(k => k.kisat.some(x => x.id === id));
+// Epävirallinen SG: valitut pelaajat (indeksit Golf GameBookin tulosjärjestyksessä)
+function withSel(base, sel) {
+  return { ...base, unofficial: true, base, sel, players: base.players.filter((_, i) => sel.has(i)) };
+}
+const encSel = sel => [...sel].sort((a, b) => a - b).map(i => i.toString(36)).join('.');
+const decSel = str => new Set(String(str || '').split('.').filter(Boolean).map(x => parseInt(x, 36)).filter(x => x >= 0));
+let pendingSel = null;
+function setUrl() {
+  try {
+    if (!location.protocol.startsWith('http') || !T || !T.id) return;
+    const q = T.unofficial ? '?m=' + T.id + (T.sel.size ? '&s=' + encSel(T.sel) : '') : '?k=' + T.id;
+    history.replaceState(null, '', location.pathname + q + location.hash);
+  } catch (e) {}
 }
 function remember(t) {
   if (!t.id || KISAT.some(k => k.id === t.id)) return;
@@ -478,6 +496,30 @@ function renderKisat() {
   document.querySelectorAll('#v-kisat [data-k]').forEach(b => b.onclick = () => openKisa(b.dataset.k));
   if ($('seasonbtn')) $('seasonbtn').onclick = calcSeason;
   document.querySelectorAll('#v-kisat [data-kausi]').forEach(a => a.onclick = e => { e.preventDefault(); setKausi(a.dataset.kausi); });
+}
+
+function renderMuut() {
+  let h = '';
+  if (T && T.unofficial) {
+    const all = T.base.players;
+    h += `<div class="card"><h3>${esc(T.name)}<small>${T.date ? fdate(T.date) : ''}</small></h3>
+      <p class="mut" style="margin:0 0 8px">Rastita Silver Gameen osallistuneet: <b>${T.sel.size}/${all.length}</b> valittu. Jako lasketaan vain heistä.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button type="button" id="selgo"${T.sel.size ? '' : ' disabled'}>Näytä jako</button><button type="button" class="sec" id="selall">Valitse kaikki</button><button type="button" class="sec" id="selnone">Tyhjennä</button><button type="button" class="sec" id="sellink"${T.sel.size ? '' : ' disabled'}>Kopioi linkki valintaan</button></div>
+      <div id="selok" class="copyok"></div>
+      ${all.map((p, i) => `<label class="pick"><input type="checkbox" data-i="${i}"${T.sel.has(i) ? ' checked' : ''}><span>${esc(p.name)}</span><span class="mut">${p.done ? sum(p.nt, 0, 18) : 'kesken'}</span></label>`).join('')}</div>`;
+  }
+  const own = ownList().filter(o => !isOfficial(o.id)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (own.length) h += `<div class="card"><h3>Viimeksi haetut<small>tällä laitteella</small></h3>` + own.map(k => `<div class="kisa"><div class="d">${k.date ? fdate(k.date).split('.').slice(0, 2).join('.') + '.' : ''}<small>${(k.date || '').slice(0, 4)}</small></div><div><b>${esc(k.name)}</b><span class="mut">Epävirallinen</span></div><button type="button" class="sec" data-m="${esc(k.id)}">Avaa</button></div>`).join('') + '</div>';
+  $('v-muut').innerHTML = h;
+  const upd = sel => { T = withSel(T.base, sel); renderAll(); setUrl(); };
+  document.querySelectorAll('#v-muut [data-i]').forEach(c => c.onchange = () => { const sel = new Set(T.sel); c.checked ? sel.add(+c.dataset.i) : sel.delete(+c.dataset.i); upd(sel); });
+  if ($('selall')) {
+    $('selall').onclick = () => upd(new Set(T.base.players.map((_, i) => i)));
+    $('selnone').onclick = () => upd(new Set());
+    $('selgo').onclick = () => { location.hash = '#jako'; scrollTo(0, 0); };
+    $('sellink').onclick = () => navigator.clipboard.writeText(shareUrl()).then(() => { $('selok').textContent = 'Linkki kopioitu'; }, () => { $('selok').textContent = 'Kopiointi ei onnistunut'; });
+  }
+  document.querySelectorAll('#v-muut [data-m]').forEach(b => b.onclick = async () => { $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + b.dataset.m; await load(); });
 }
 
 async function openKisa(id) {
@@ -534,9 +576,14 @@ async function load() {
   $('msg').textContent = 'Haetaan tuloksia…';
   try {
     const d = await getKisa(id, true);
-    remember(d);
-    use(d, '');
-    try { if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + '?k=' + id + location.hash); } catch (e) {}
+    if (isOfficial(id)) use(d, '');
+    else {
+      remember(d);
+      const sel = pendingSel || (T && T.unofficial && T.id === id ? T.sel : new Set());
+      pendingSel = null;
+      use(withSel(d, sel), '');
+    }
+    setUrl();
   } catch (e) {
     $('msg').textContent = '';
     $('apiurl').href = api; $('apiurl').textContent = api.replace('https://', '');
@@ -545,7 +592,7 @@ async function load() {
   }
 }
 
-$('srcf').onsubmit = async e => { e.preventDefault(); const before = T; await load(); if (T !== before) location.hash = '#jako'; };
+$('srcf').onsubmit = async e => { e.preventDefault(); const before = T; await load(); if (T !== before) location.hash = T.unofficial ? '#muut' : '#jako'; };
 $('usejson').onclick = () => {
   try {
     const d = fromApi(JSON.parse($('json').value));
@@ -579,10 +626,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 function boot() {
 loadTour().then(() => { if (!season) calcSeason(); });
 let qk = null;
-try { qk = new URLSearchParams(location.search).get('k'); } catch (e) {}
+let qm = null;
+try { const q = new URLSearchParams(location.search); qk = q.get('k'); qm = q.get('m'); if (qm) pendingSel = decSel(q.get('s')); } catch (e) {}
 let start = null;
 try { const last = store.get('sg-last'); if (last) start = fromApi(JSON.parse(last)); } catch (e) {}
-if (qk && /^\d+$/.test(qk)) { use(fromSample(SAMPLE), ''); $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + qk; load(); }
+if (qm && /^\d+$/.test(qm)) { MEM[String(SAMPLE.id)] = fromSample(SAMPLE); use(MEM[String(SAMPLE.id)], ''); $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + qm; load().then(() => { location.hash = '#jako'; }); }
+else if (qk && /^\d+$/.test(qk)) { use(fromSample(SAMPLE), ''); $('url').value = 'https://tournament-site.golfgamebook.com/tournament/' + qk; load(); }
 else if (start) use(start, 'Viimeksi käytetyt tulokset.');
 else {
   MEM[String(SAMPLE.id)] = fromSample(SAMPLE);
