@@ -27,5 +27,5 @@ Suora linkki tiettyyn kilpailuun: `…/silver-games/?k=83870`. Muut kisat -väli
 ## Tekniikka
 
 Yksi tiedosto `index.html`, ei käännösvaihetta. Tulokset haetaan selaimessa Golf GameBookin julkisesta rajapinnasta
-`https://tournament-api.golfgamebook.com/api/1/site/tournament/{id}/leaderboard`. Julkaistaan GitHub Pagesilla.
+`https://tournament-api.golfgamebook.com/api/1/site/tournament/{id}/leaderboard`. Julkaistaan Firebase Hostingiin (https://silvergamebook.web.app); possun saldoa muokkaa admin.
 Sama sivu on myös claude.ai-artifaktina (https://claude.ai/artifact/JEPD3UpsfA3XzFARLG4PWT), jossa haku ei ole sallittu, joten siellä tulokset liitetään käsin.

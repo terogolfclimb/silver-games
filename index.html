@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SilverGameBook</title>
+<script>if (/github\.io$/.test(location.hostname)) location.replace('https://silvergamebook.web.app/' + location.search + location.hash);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17492c">
 <meta name="robots" content="noindex, nofollow">
@@ -42,6 +43,9 @@ h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0
 .kisahead .sub{opacity:.85;font-size:14px}
 .kisahead .kp{font:800 clamp(30px,6vw,40px)/1.1 Archivo,sans-serif;color:var(--gold);margin-top:10px;white-space:nowrap}
 .kisahead .kl{font-size:14px;opacity:.9}
+.foot{text-align:center;margin:28px 0 8px;font-size:14px;color:var(--mut)}
+.foot a{color:var(--mut)}
+.season.pig{display:inline-block}
 .badge.live{background:#ffd9d2;color:#8a1c0c}
 .badge{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#14221a;font-size:13px;font-weight:700}
 .pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -191,7 +195,10 @@ details.card>summary{font:700 18px Archivo,sans-serif;min-height:auto}
     </details>
   </section>
   <section id="v-muut" class="hide"></section>
+  <section id="v-admin" class="hide"></section>
+  <footer class="foot"><a href="#admin">Admin</a> · <a href="tietosuoja.html">Tietosuoja</a></footer>
 </main>
+<script src="fb.js" async></script>
 <script>
 {
 const SAMPLE = {"id":83870,"name":"SG Mestis 2026","club":"Lahden Golf","course":"Mestari","date":"2026-09-19","par":"453435434444454345","p":[["Miika Mantila",-15,"374436434574474546","363325423464363435"],["Jussi Lehtinen",-9,"462446435354465446","452445424244355346"],["Seppo Leppänen",-6,"463446334544573445","453445333434473445"],["Tero Kyyrö",-7,"554425434644654356","544424433534544356"],["Henri Manninen",-9,"463444435744654456","453443424634544356"],["Petri Kaasalainen",-12,"453535445647574446","443424434537464336"],["Jesse Lehtinen",-4,"453454344645453348","443454343535453348"],["Atte Rantanen",-8,"555545333654554456","545544322544444456"],["Samu Turpeinen",-12,"664446434546555456","654335423436445346"],["Antti Sulkanen",-2,"363345445454364455","353345445354364455"],["Heikki Holopainen",-8,"364535445455555645","354534434345445645"],["Seppo Viljakainen",-11,"764435455554564446","754334444444454336"],["Jukka Härkönen",-13,"864535346565564346","854424335455454235"],["Markus Vatanen",2,"454445346444344345","454445446445344345"],["Tuomas Hyökki",-5,"553536445555544355","543536444445444355"],["Marko Lehtinen",-19,"593447435658564557","482336324447453446"],["Riku Heini",-8,"463555544465564464","453554533355454464"],["Mika Romanoff",-11,"583645454654654455","573544443544544345"],["Jarno Toivonen",-12,"654845435574375356","644734424464265246"],["Timo Brander",-5,"564335436553466447","554335435443366447"],["Tony Ahonen",-9,"475447465546453356","465446454436343256"],["Olli Tiainen",-15,"463527485666665455","452416474556554344"],["Tommi Karjalainen",-6,"554446475544664345","544445474434564345"],["Jarkko Mantila",-8,"483545625655464546","473544614545354546"],["Petri Tikkanen",-11,"454738556565565245","444637545455455135"],["Jarno Uuttu",-11,"674447445744568335","664346434634458225"],["Niko Meritähti",-9,"563547545545556456","553546534435446356"],["Kimmo Vapamaa",-24,"5846464575776a4457","463534345356493346"],["Tero Järvinen",0,"463455435555555345","463455435555555345"],["Joonas Leinonen",-8,"573737456453853347","563736445343743347"],["Esko Salonen",-10,"573647434473375577","563546423363265477"],["Mika Savolainen",-12,"454447595644545459","444336584534435349"],["Joonas Hedlund",-17,"6b4445545556557476","5a3334534445446365"],["Paavo Mustonen",-20,"464546555776795448","343435444565684337"],["Jari-Pekka Vatanen",-4,"564555444445455458","554555443335455458"],["Heikki Jäämaa",-9,"754534557645565465","744533546535455365"],["Antti Rautiainen",-12,"573637545558674446","563526534448564336"],["Petri Enqvist",-12,"563536545564596656","553425534454486546"],["Timo Nordström",-19,"47544666464556a34d","36433555343445923c"],["Juha Hölttä",-19,"4a4547546656775467","393436435445664356"],["Esko Räntilä",-10,"573535457754585466","563434446644475366"],["JP Utriainen",-10,"563547556656765365","553446545546655265"],["Ari Simola",-14,"65354a536766555369","642439525656445258"],["Pasi Tiitinen",-17,"6747474476644654a7","563636436553354396"],["matti hongisto",-9,"555449555556474548","545448544446364448"],["Heikki Vuorinen",-24,"484447756666796867","363335644445585756"],["Toni Tulonen",-10,"464835556765574566","454734545655464466"],["Tero Helminen",-8,"553546475544794685","543545464434684685"],["Mauno Isola",-9,"583657446655676566","573656435545566466"],["Kai Räikkönen",-19,"4a467b545658675458","39356a434447564347"],["Timo Vainikka",-19,"594566457678586569","483455346467475458"],["Anssi Auvinen",-9,"584746656565476567","574745645455366467"],["Sakari Linko",-9,"584646595655597557","574645584545487457"]]};
@@ -415,12 +422,13 @@ function renderPelaajat() {
   document.querySelectorAll('#v-pelaajat [data-p]').forEach(a => a.onclick = () => { me = a.dataset.p; store.set('sg-me', me); renderOma(); });
 }
 
-const VIEWS = ['kisat', 'jako', 'oma', 'birkut', 'pelaajat', 'muut'];
+const VIEWS = ['kisat', 'jako', 'oma', 'birkut', 'pelaajat', 'muut', 'admin'];
 function show() {
   const t = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jako';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   VIEWS.forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
-  $('kisahead').classList.toggle('hide', t === 'kisat' || t === 'muut' || !T);
+  $('kisahead').classList.toggle('hide', t === 'kisat' || t === 'muut' || t === 'admin' || !T);
+  if (t === 'admin') renderAdmin();
   $('srccard').classList.toggle('hide', t !== 'muut' && $('paste').classList.contains('hide'));
   const inKisa = t !== 'kisat';
   $('back').classList.toggle('hide', !inKisa);
@@ -431,8 +439,7 @@ function show() {
 // kisat = varalista (jos kiertuetta ei saada) ja kiertueen ulkopuoliset SG-kisat (extra: true).
 // Uusi kausi: lisää listan alkuun { year, tour, kisat: [] } (uusin ensin).
 const KAUDET = [
-  // possu: todellinen silveripossun saldo, jonka omistaja ilmoittaa (null = ei ilmoitettu), esim. { saldo: 150, pvm: '2026-11-29' }
-  { year: '2026', tour: '4386', possu: null, kisat: [
+  { year: '2026', tour: '4386', kisat: [
     { id: '83871', name: 'SG8 Cooke', date: '2026-10-04', place: 'Vierumäki, Cooke', extra: true },
     { id: '83870', name: 'SG Mestis 2026', date: '2026-09-19', place: 'Mestari' },
     { id: '83869', name: 'SG6', date: '2026-08-23', place: 'Mestari' },
@@ -529,7 +536,8 @@ function renderKisat() {
       season.rows.map((r, i) => `<tr><td class="pos">${i + 1}.</td><td>${esc(r.name)}</td><td class="n money">${eur(r.total)}</td>${ks.map(k => `<td class="n mut">${r.by[k.id] ? eur(r.by[k.id]) : ''}</td>`).join('')}</tr>`).join('') +
       `<tr class="sum"><td></td><td>Silveripossuun (laskennallinen)</td><td class="n">${eur(Object.values(season.piggy).reduce((a, b) => a + b, 0))}</td>${ks.map(k => `<td class="n mut">${eur(season.piggy[k.id])}</td>`).join('')}</tr></table></div>`;
   }
-  if (kausi.possu) h += `<div class="kpis" style="margin-top:12px"><div class="kpi"><b>${eur(kausi.possu.saldo)}</b><span>Silveripossun saldo${kausi.possu.pvm ? ' ' + fdate(kausi.possu.pvm) : ''}</span></div></div>`;
+  const pz = POSSU[kausi.year];
+  if (pz) h += `<div class="kpis" style="margin-top:12px"><div class="kpi"><b>${eur(pz.saldo)}</b><span>Silveripossun saldo${pz.pvm ? ' ' + fdate(pz.pvm) : ''}</span></div></div>`;
   h += '</div>';
   $('v-kisat').innerHTML = h;
   document.querySelectorAll('#v-kisat [data-k]').forEach(b => b.onclick = () => openKisa(b.dataset.k));
@@ -575,6 +583,9 @@ function calcSeason() {
   return run;
 }
 function seasonHero() {
+  const pz = POSSU[kausi.year];
+  $('seasonpot').className = pz ? 'season pig' : 'hide';
+  $('seasonpot').innerHTML = pz ? `Silveripossu <b>${coins(pz.saldo)}</b>` : '';
   $('potbig').textContent = season ? coins(season.pot) : '…';
   $('potl').textContent = season ? `Kauden ${kausi.year} potti · ${season.kisat.length} ${season.kisat.length === 1 ? 'kisa' : 'kisaa'}` : `Kauden ${kausi.year} potti lasketaan…`;
 }
@@ -673,7 +684,50 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   }
 }
 
+// Firebase: possun saldo (kaikki lukevat) ja admin-kirjautuminen (vain admin muokkaa).
+const POSSU = {};
+let FBU = { email: null, admin: false }, fbStarted = false, adminList = null, adminMsg = '';
+function startFB() {
+  if (fbStarted || !window.FB) return; fbStarted = true;
+  KAUDET.forEach(k => FB.onPossu(k.year, d => { if (d) POSSU[k.year] = d; else delete POSSU[k.year]; seasonHero(); if (T) renderKisat(); if (location.hash === '#admin') renderAdmin(); }));
+  FB.onUser(u => { FBU = u; adminList = null; if (location.hash === '#admin') renderAdmin(); });
+  FB.finishLink(() => prompt('Vahvista sähköpostiosoitteesi kirjautumista varten')).then(ok => { if (ok) location.hash = '#admin'; })
+    .catch(e => { adminMsg = 'Kirjautuminen epäonnistui: ' + (e.code || e.message); location.hash = '#admin'; renderAdmin(); });
+}
+addEventListener('fb-ready', startFB);
+function renderAdmin() {
+  const el = $('v-admin'); let h = '<div class="card"><h3>Admin<small>possun saldo</small></h3>';
+  const keep = {}; el.querySelectorAll('input').forEach((x, i) => { if (x.value && x === document.activeElement || x.id === 'aam' || x.id === 'alm') keep[x.id || 'i' + i] = x.value; });
+  if (!window.FB) h += '<p class="mut">Ladataan…</p>';
+  else if (!FBU.email) h += `<p class="mut" style="margin:0 0 10px">Kirjautuminen on vain admineille. Pelaajat eivät tarvitse tunnusta.</p>
+    <button type="button" id="ag">Kirjaudu Google-tunnuksella</button>
+    <form id="alf" class="src" style="margin-top:12px"><input id="alm" type="email" autocomplete="email" placeholder="sähköposti" aria-label="Sähköposti"><button type="submit" class="sec">Lähetä kirjautumislinkki</button></form>`;
+  else if (!FBU.admin) h += `<p>Kirjautunut: ${esc(FBU.email)}</p><p class="err">Tällä tunnuksella ei ole admin-oikeuksia.</p><button type="button" class="sec" id="aout">Kirjaudu ulos</button>`;
+  else {
+    h += `<p class="mut" style="margin:0 0 10px">Kirjautunut adminina: ${esc(FBU.email)}</p>`;
+    h += KAUDET.map(k => { const pz = POSSU[k.year]; return `<form class="src aps" data-y="${k.year}" style="margin:8px 0"><label class="mut" style="flex:1 1 100%">Silveripossun saldo, kausi ${k.year}${pz ? ` (nyt ${eur(pz.saldo)}, päivitetty ${fdate(pz.pvm)})` : ' (ei asetettu)'}</label>
+      <input type="number" min="0" step="1" inputmode="numeric" value="${pz ? pz.saldo : ''}" aria-label="Possun saldo ${k.year}"><button type="submit">Tallenna</button></form>`; }).join('');
+    h += `</div><div class="card"><h3>Adminit<small>${adminList ? adminList.length : ''}</small></h3>`;
+    if (!adminList) { h += '<p class="mut">Ladataan…</p>'; FB.admins().then(l => { adminList = l; renderAdmin(); }).catch(() => { adminList = []; renderAdmin(); }); }
+    else h += '<table>' + adminList.map(a => `<tr><td>${esc(a)}</td><td class="n">${a === String(FBU.email).toLowerCase() ? '<span class="mut">sinä</span>' : `<button type="button" class="sec" data-rm="${esc(a)}">Poista</button>`}</td></tr>`).join('') + '</table>';
+    h += `<form id="aaf" class="src" style="margin-top:12px"><input id="aam" type="email" placeholder="uuden adminin sähköposti" aria-label="Uuden adminin sähköposti"><button type="submit" class="sec">Lisää admin</button></form>
+      <p style="margin-top:14px"><button type="button" class="sec" id="aout">Kirjaudu ulos</button></p>`;
+  }
+  h += `<div id="amsg" class="mut" style="margin-top:8px">${esc(adminMsg)}</div></div>`;
+  el.innerHTML = h;
+  for (const [k, v] of Object.entries(keep)) if ($(k) && v) $(k).value = v;
+  const msg = (t, err) => { adminMsg = t; $('amsg').innerHTML = err ? `<span class="err">${esc(t)}</span>` : esc(t); };
+  const fail = e => msg('Virhe: ' + (e.code || e.message), true);
+  if ($('ag')) $('ag').onclick = () => FB.google().catch(fail);
+  if ($('alf')) $('alf').onsubmit = e => { e.preventDefault(); const m = $('alm').value.trim(); if (!m) return; FB.sendLink(m).then(() => msg('Kirjautumislinkki lähetetty osoitteeseen ' + m + '. Avaa linkki tällä laitteella.')).catch(fail); };
+  if ($('aout')) $('aout').onclick = () => { adminMsg = ''; FB.signOut(); };
+  document.querySelectorAll('#v-admin .aps').forEach(f => f.onsubmit = e => { e.preventDefault(); const v = Math.floor(Number(f.querySelector('input').value)); if (!(v >= 0)) return msg('Anna saldo kokonaislukuna.', true); FB.setPossu(f.dataset.y, v).then(() => msg('Possun saldo tallennettu: ' + eur(v))).catch(fail); });
+  if ($('aaf')) $('aaf').onsubmit = e => { e.preventDefault(); const m = $('aam').value.trim().toLowerCase(); if (!/^[^@ ]+@[^@ ]+$/.test(m)) return msg('Tarkista sähköpostiosoite.', true); FB.addAdmin(m).then(() => { adminList = null; $('aam').value = ''; msg('Admin lisätty: ' + m); renderAdmin(); }).catch(fail); };
+  document.querySelectorAll('#v-admin [data-rm]').forEach(b => b.onclick = () => { if (!confirm('Poistetaanko admin ' + b.dataset.rm + '?')) return; FB.removeAdmin(b.dataset.rm).then(() => { adminList = null; msg('Admin poistettu'); renderAdmin(); }).catch(fail); });
+}
+
 function boot() {
+startFB();
 loadTour().then(() => { if (!season) calcSeason(); });
 let qk = null;
 let qm = null;

@@ -1,0 +1,29 @@
+name: Julkaise Firebaseen
+on:
+  push:
+    branches: [main, claude/eloquent-newton-w7z09z]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Palvelutili
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Julkaise sivu ja tietokannan säännöt
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --project silvergamebook --non-interactive
+      - name: Adminit
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+        run: npm i --no-save firebase-admin@12 && node scripts/seed-admins.mjs
+      - name: Siivoa
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
